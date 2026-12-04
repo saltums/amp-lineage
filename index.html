@@ -12,7 +12,7 @@
    PICTURE: 縦に流れる12本の路線と駅
    COLOUR: ほぼ黒の地、路線は各色を控えめに。選択時だけ彩度を上げる
    LAYOUT: 1画面固定。検索 → 路線図 → 絞り込み */
-:root{color-scheme:dark;--bg:#0f1012;--panel:#17181b;--card:#1d1f23;--ink:#ecebe8;--mute:#8d8c88;--line:#2a2c31;--acc:#f2b134}
+:root{color-scheme:dark;--bg:#0f1012;--panel:#17181b;--card:#1d1f23;--ink:#ecebe8;--mute:#8d8c88;--line:#2a2c31;--acc:#f2b134;--tk:#ecebe8;--ti:#6aa8ff;--tc:#8bd17c;--tp:#f2b134}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans JP",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
@@ -33,6 +33,13 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 .st text{font-size:9.5px;fill:#c9c7c2;pointer-events:none}
 .st{cursor:pointer}
 .xf{fill:none;stroke:#4a4c52;stroke-width:1.4;opacity:.35;transition:opacity .2s}.xf.hot{opacity:1;stroke:#cfcdc8}.xf.i{stroke-dasharray:4 3}.xf.c{stroke-dasharray:1.5 3}.xf.p{stroke:var(--acc);stroke-width:1.6}
+.xf.hot{opacity:1;stroke-width:2.4}.xf.hot.k{stroke:var(--tk)}.xf.hot.i{stroke:var(--ti)}.xf.hot.c{stroke:var(--tc)}.xf.hot.p{stroke:var(--tp)}
+#rel{position:absolute;left:6px;right:6px;top:6px;background:rgba(23,24,27,.95);border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12px;max-height:42%;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
+#rel .hd{display:flex;align-items:center;gap:8px;margin-bottom:2px}#rel .hd b{font-size:14px;flex:1}
+#rel .go{border:0;background:var(--acc);color:#1a1406;font-weight:700;border-radius:999px;height:30px;padding:0 12px;cursor:pointer}
+#rel .rw{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}#rel .rw>span{color:var(--mute);font-size:11px;flex:none;margin-right:2px}
+#rel .rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px 2px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;font-size:12px}
+#rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}
 .dim{opacity:.12}
 .lit circle{stroke:var(--acc);stroke-width:3}.lit text{fill:#fff;font-weight:700}
 .near circle{stroke:var(--acc);stroke-dasharray:2 2}
@@ -87,7 +94,8 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 </header>
 <main id="stage">
   <svg id="g" role="img" aria-label="アンプの系譜図"></svg>
-  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じメーカー</span><span><i></i>直系</span><span><i style="border-top-style:dashed"></i>影響</span><span><i style="border-top-style:dotted"></i>再現</span><span><i style="border-top:2px solid var(--acc)"></i>設計者</span></div>
+  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じメーカー</span><span><i style="border-color:var(--tk)"></i>直系</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>再現</span><span><i style="border-top:2px solid var(--tp)"></i>設計者</span></div>
+  <div id="rel" hidden></div>
   <div class="zb"><button id="zo" aria-label="縮小">−</button><button id="zf" aria-label="全体">⤢</button><button id="zi" aria-label="拡大">＋</button></div>
 </main>
 <footer>
@@ -171,10 +179,10 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.g
   const r=svg.getBoundingClientRect();const o=[...P.values()].slice(0,2).map(q=>[q[0],q[1]]);P.set(e.pointerId,[e.clientX,e.clientY]);const n=[...P.values()].slice(0,2);
   const mid=v=>[(v[0][0]+v[1][0])/2-r.left,(v[0][1]+v[1][1])/2-r.top],dist=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
   const m0=mid(o),m1=mid(n);const nk=Math.min(6,Math.max(.3,k*dist(n)/dist(o)));const wx=(m0[0]-tx)/k,wy=(m0[1]-ty)/k;k=nk;tx=m1[0]-wx*k;ty=m1[1]-wy*k;apply()});
-svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)open(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l)}P.delete(e.pointerId);if(P.size<2)last=null});
+svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)tapSt(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l);else if(FOC){FOC=null;mark()}}P.delete(e.pointerId);if(P.size<2)last=null});
 svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);last=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
-svg.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(t.dataset.id)}});
+svg.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapSt(t.dataset.id)}});
 const mid=()=>[svg.clientWidth/2,svg.clientHeight/2];
 document.getElementById('zi').onclick=()=>zoom(1.3,...mid());
 document.getElementById('zo').onclick=()=>zoom(1/1.3,...mid());
@@ -194,10 +202,10 @@ function renderSheet(){
 }
 sfB.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const s=SEL[mode];s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);b.setAttribute('aria-pressed',s.has(b.dataset.k));mark()});
 document.getElementById('sfReset').onclick=()=>{SEL[mode].clear();renderSheet();mark()};
-document.getElementById('bSpec').onclick=()=>{mode='spec';renderSheet();show('sf')};
-document.getElementById('bTag').onclick=()=>{mode='tag';renderSheet();show('sf')};
-q.addEventListener('input',mark);
-document.getElementById('clr').onclick=e=>{e.preventDefault();q.value='';SEL.spec.clear();SEL.tag.clear();mark()};
+document.getElementById('bSpec').onclick=()=>{FOC=null;mode='spec';renderSheet();show('sf')};
+document.getElementById('bTag').onclick=()=>{FOC=null;mode='tag';renderSheet();show('sf')};
+q.addEventListener('input',()=>{FOC=null;mark()});
+document.getElementById('clr').onclick=e=>{e.preventDefault();q.value='';FOC=null;SEL.spec.clear();SEL.tag.clear();mark()};
 const norm=s=>s.toLowerCase().normalize('NFKC').replace(/[\s・\-'"’.]/g,'');
 const preds=()=>[...[...SEL.spec].map(key=>{const [g,o]=key.split('-').map(Number);return SPEC[g].o[o][1]}),...[...SEL.tag].map(t=>a=>a.tg.includes(t))];
 function label(set,isSpec){if(!set.size)return '指定なし';const names=[...set].map(key=>isSpec?SPEC[+key.split('-')[0]].o[+key.split('-')[1]][0]:TAG[key]);return names.slice(0,2).join('・')+(names.length>2?` ほか${names.length-2}`:'')}
@@ -212,6 +220,7 @@ function mark(){
   document.getElementById('nSpec').textContent=label(SEL.spec,true);document.getElementById('nTag').textContent=label(SEL.tag,false);
   document.getElementById('bSpec').classList.toggle('on',SEL.spec.size>0);document.getElementById('bTag').classList.toggle('on',SEL.tag.size>0);
   res.innerHTML=act?`一致 ${full.size}<br>近い ${near.size}`:`${N.length}機種`;
+  if(FOC)applyFocus(FOC);else relBox.hidden=true;
 }
 const chipsOf=ids=>ids.length?`<div class="row">${ids.map(i=>`<button class="chip" data-go="${esc(i)}">${esc(by[i].f)}</button>`).join('')}</div>`:'<div class="row na">なし</div>';
 function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font-size:13px"><a href="${esc(o.url)}" target="_blank" rel="noopener">公式サイトを開く</a></div>`:'<div class="row na">公式の投稿は未登録</div>';
@@ -219,7 +228,25 @@ function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font
   if(e.ig)return `<blockquote class="instagram-media" data-instgrm-permalink="${esc(e.ig)}" style="margin:6px 0;width:100%"></blockquote>`;return ''}
 function loadIG(){if(!cb.querySelector('.instagram-media'))return;if(window.instgrm){instgrm.Embeds.process();return}const sc=document.createElement('script');sc.src='https://www.instagram.com/embed.js';sc.async=true;document.body.appendChild(sc)}
 const v=x=>x==null?'<span class="na">—</span>':esc(x);
-function open(id){const o=by[id];if(!o)return;card.style.setProperty('--c',LN[o.ln].c);
+let FOC=null;const relBox=document.getElementById('rel');
+relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){FOC=f.dataset.f;mark();fitRel(FOC);return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
+function centerOn(id){const o=by[id];const W=svg.clientWidth,H=svg.clientHeight;tx=W/2-(o.x+40)*k;ty=H*0.6-(o.yy)*k;apply()}
+function tapSt(id){if(FOC===id){open(id);return}FOC=id;mark();fitRel(id)}
+function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e[1]);if(e[1]===id)ids.add(e[0])});const os=[...ids].map(i=>by[i]);
+  const x0=Math.min(...os.map(o=>o.x))-14,x1=Math.max(...os.map(o=>o.x))+BW+34,y0=Math.min(...os.map(o=>o.yy))-8,y1=Math.max(...os.map(o=>o.yy))+BH+8;
+  const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
+  k=Math.max(.3,Math.min(W/(x1-x0),ah/(y1-y0),1.3));tx=(W-(x1-x0)*k)/2-x0*k;ty=top+(ah-(y1-y0)*k)/2-y0*k;apply()}
+function applyFocus(id){const rel=new Set([id]);E.forEach(e=>{if(e[0]===id)rel.add(e[1]);if(e[1]===id)rel.add(e[0])});
+  svg.querySelectorAll('.xf').forEach(p=>{const on=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('hot',on);p.classList.toggle('dim',!on)});
+  svg.querySelectorAll('.st').forEach(g=>{const i=g.dataset.id;g.classList.toggle('lit',i===id);g.classList.toggle('dim',!rel.has(i));g.classList.remove('near')});
+  svg.querySelectorAll('.ln').forEach(g=>{const l=+g.dataset.l;const any=N.some(o=>o.ln===l&&rel.has(o.id));g.classList.toggle('on',any);g.querySelectorAll('.trunk').forEach(t=>t.classList.toggle('dim',!any))});
+  const TY={k:'直系',i:'影響',c:'再現',p:'設計者'};const chip=(x,t)=>`<button class="rc" data-f="${esc(x)}"><span class="ty ${t}">${TY[t]}</span>${esc(by[x].n)}</button>`;
+  const up=E.filter(e=>e[1]===id),dn=E.filter(e=>e[0]===id);const o=by[id];
+  relBox.innerHTML=`<div class="hd"><b>${esc(o.n)}</b><span class="na">${esc(MKR[o.m].n)}・${esc(o.y)}</span><button class="go" data-open="${esc(id)}">詳細</button></div>
+  <div class="rw"><span>← 元</span>${up.length?up.map(e=>chip(e[0],e[2])).join(''):'<i class="na">出典のある元機種なし</i>'}</div>
+  <div class="rw"><span>ここから →</span>${dn.length?dn.map(e=>chip(e[1],e[2])).join(''):'<i class="na">なし</i>'}</div>`;relBox.hidden=false;
+  res.innerHTML=`関連 ${rel.size-1}機種`}
+function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
   cb.innerHTML=`${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
   <div class="spec"><div><b>種類</b><span>${v(sp.k)}</span></div><div><b>出力管</b><span>${v(sp.pt)}</span></div><div><b>出力</b><span>${sp.w==null?v(null):esc(sp.w)+'W'}</span></div><div><b>整流</b><span>${v(sp.rc)}</span></div><div><b>ch</b><span>${v(sp.ch)}</span></div><div><b>スピーカー</b><span>${v(sp.spk)}</span></div></div>
