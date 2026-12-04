@@ -145,6 +145,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <table>
 <tr><td>写真</td><td>Wikimedia Commonsにある、自由に使えるライセンスの写真だけを載せています。撮影者とライセンスは写真の下に表示。復刻版や別の年式の写真はその旨を書いています。中身（シャーシ）の写真は使わず、アンプの外観だけを載せます。</td></tr>
 <tr><td>ガチャ</td><td>全機種と特別仕様の中から1つをランダムに表示します。特別仕様が出たら「レア」です。出やすさは件数の比率そのままで、価値や希少さの評価ではありません。集めた数はこの端末だけに記録されます。</td></tr>
+<tr><td>出典ガチャ</td><td>このページを開かずに、集めた出典（Wikipedia・ギター誌の記事・メーカー公式ページ・公式動画）のどれかへランダムに直接飛ぶリンクです。/r/（全部）、/r/video/、/r/wiki/、/r/mag/、/r/official/ があります。販売店の出品ページは、消えることが多いので入れていません。</td></tr>
 <tr><td>特別仕様</td><td>限定版・シグネチャー・少数だけ作られた型など。出典で確かめられたものだけを機種ページの「特別仕様・レアな派生」に載せ、検索でも名前で見つかります。</td></tr>
 <tr><td>路線</td><td>太い色の線は「同じメーカー」を表し、系譜ではありません。大手は単独の路線、小さいメーカーは国ごとにまとめた列に置き、同じメーカーの機種どうしだけを結んでいます。系譜は細い灰色の線（直系＝同じメーカー内の改良、影響、再現、設計者の移動）で示します。路線名をタップするとメーカーの説明が開きます。</td></tr>
 <tr><td>仕様</td><td>出力管・出力（W）・整流・チャンネル数・スピーカー・種類。メーカーや雑誌、販売店の仕様表から。</td></tr>
@@ -244,7 +245,7 @@ function gacha(){const P=pool();if(!P.length)return;const p=P[Math.floor(Math.ra
   gcB.innerHTML=`<div class="cap${p.v?' rare':''}"></div><div class="na">カプセルを開けています…</div>`;show('gc');
   setTimeout(()=>{const o=p.o,v=p.v;const head=`<span class="rk${v?' rare':''}">${v?'★ レア：特別仕様':'ノーマル'}</span>${isNew?' <span class="rk" style="background:var(--acc);color:#1a1406">NEW</span>':''}`;
     gcB.innerHTML=`<div class="gr">${head}${v?'':photo(o)}<h2>${esc(v?v.n:o.f)}</h2><div class="na">${v?`${esc(o.f)} の派生・`:''}${esc(MKR[o.m].n)}${v?(v.y&&v.y!=='—'?'・'+esc(v.y):''):'・'+esc(o.y)}</div><p class="t">${esc(v?v.t:o.t)}</p>
-    <div class="gbtn"><button data-gd="${esc(o.id)}">詳しく見る</button><button class="p" id="again">もう1回</button></div><div class="na" style="margin-top:10px">集めた数 ${GOT.size} / ${POOL.length}</div></div>`},1150)}
+    <div class="gbtn"><button data-gd="${esc(o.id)}">詳しく見る</button><button class="p" id="again">もう1回</button></div><div class="na" style="margin-top:10px">集めた数 ${GOT.size} / ${POOL.length}</div><div class="na" style="margin-top:6px">外部へ直接飛ぶ版：<a href="r/" target="_blank" rel="noopener">出典ガチャ</a>・<a href="r/video/" target="_blank" rel="noopener">公式動画ガチャ</a></div></div>`},1150)}
 document.getElementById('gcb').onclick=gacha;
 gcB.addEventListener('click',e=>{if(e.target.id==='again'){gacha();return}const g=e.target.closest('[data-gd]');if(g)open(g.dataset.gd)});
 let mode='spec';
