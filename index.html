@@ -60,7 +60,7 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 .near circle{stroke:var(--acc);stroke-dasharray:2 2}
 .on .trunk{opacity:.9}
 .mlink{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:13px}
-.lane{font-size:9px;font-weight:700;cursor:pointer}
+.lane{font-size:11px;font-weight:700;cursor:pointer}.hdbg{fill:var(--bg);opacity:.92}#g{-webkit-user-select:none;user-select:none}
 .era{font-size:10px;fill:#5c5b58;font-weight:700}
 .lg{position:absolute;left:8px;bottom:8px;background:rgba(15,16,18,.85);border:1px solid var(--line);border-radius:10px;padding:4px 8px;max-width:calc(100% - 170px);font-size:10.5px;line-height:1.6;color:var(--mute);display:flex;gap:2px 12px;pointer-events:none;flex-wrap:wrap}
 .lg i{display:inline-block;width:18px;border-top:1.5px solid #6a6c72;vertical-align:middle;margin-right:4px}
@@ -216,21 +216,26 @@ function build(){
   LN.forEach((l,i)=>{const st=N.filter(o=>o.ln===i);const x0=LXS[i]+12;h+=`<g class="ln" data-l="${i}">`;if(i)h+=`<line x1="${LXS[i]-2}" y1="8" x2="${LXS[i]-2}" y2="${WH}" stroke="rgba(255,255,255,.05)"/>`;
     if(l.m.length===1){for(let t=0;t<l.t;t++){const ss=st.filter(o=>o._t===t);if(!ss.length)continue;const ys=ss.map(sy),xx=sx(ss[0]);h+=`<path class="trunk${t?' spur':''}" d="M${xx} ${Math.min(...ys)-6}V${Math.max(...ys)+6}" stroke="${l.c}"/>`}}
     else{l.m.forEach(mid=>{const ss=st.filter(o=>o.m===mid).sort((a,b)=>a.yy-b.yy);if(ss.length<2)return;h+=`<path class="trunk spur" d="M${ss.map(o=>sx(o)+' '+sy(o)).join('L')}" stroke="${l.c}"/>`})}
-    h+=`<text class="lane" data-l="${i}" x="${LXS[i]+4}" y="22" fill="${l.c}">${esc(l.n)} ›</text></g>`});
+    h+=`</g>`});
   const slot={};E.forEach(([a,b,t])=>{const A=by[a],B=by[b];const inl=A.ln===B.ln&&t==='k';const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);
     // 駅の円を通らないよう、縦は各駅の左の通路（x-8）、横は年代の境目（駅のない帯）を通す
     const ca=x1-8,cb=x2-8,br=A.r===B.r?A.r:Math.max(A.r,B.r);slot[br]=(slot[br]||0)+1;const yh=ry[br]+3+((slot[br]-1)%5)*3;
     const d=Math.abs(cb-ca)<1?`M${x1} ${y1}H${ca}V${y2}H${x2}`:`M${x1} ${y1}H${ca}V${yh}H${cb}V${y2}H${x2}`;
     h+=`<path class="xf ${t}${inl?' inl':''}" data-a="${a}" data-b="${b}" d="${d}"/>`});
   N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" data-pt="${ptKey(o)}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
-  svg.innerHTML=h+'</g>';home();mark();
+  svg.innerHTML=h+'</g><g id="hd"></g>';home();mark();
 }
 const w=()=>svg.querySelector('#w');
-function apply(){const g=w();g&&g.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`)}
-function fit(){if(!WW)return;const W=svg.clientWidth,H=svg.clientHeight-58;k=Math.min(W/WW,H/WH);tx=(W-WW*k)/2;ty=Math.max(0,(H-WH*k)/2);apply()}
+function apply(){const g=w();g&&g.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);drawHd()}
+// メーカー名の見出しは縦に動かさず上に固定し、横だけ地図に合わせて動かす
+function drawHd(){const hd=svg.querySelector('#hd');if(!hd||!LN)return;const W=svg.clientWidth;let h=`<rect class="hdbg" x="0" y="0" width="${W}" height="26"/>`;
+  const last=[-1e9,-1e9];let two=false,t='';LN.forEach((l,i)=>{const x=tx+(LXS[i]+4)*k,x2=tx+((LXS[i+1]??WW)-2)*k;if(x2<0||x>W)return;const tw=[...l.n].reduce((s,c)=>s+(c.charCodeAt(0)>255?11:6.6),0)+10;const lx=Math.max(4,Math.min(x,x2-tw));const r=lx>=last[0]+4?0:lx>=last[1]+4?1:-1;if(r<0)return;if(r)two=true;last[r]=lx+tw;t+=`<text class="lane" data-l="${i}" x="${lx}" y="${r?31:16}" fill="${l.c}">${esc(l.n)} ›</text>`});
+  h=`<rect class="hdbg" x="0" y="0" width="${W}" height="${two?38:24}"/>`+t;
+  hd.innerHTML=h}
+function fit(){if(!WW)return;const W=svg.clientWidth,H=svg.clientHeight-58;k=Math.min(W/WW,H/WH);tx=(W-WW*k)/2;ty=Math.max(36,(H-WH*k)/2);apply()}
 function zoom(f,cx,cy){const nk=Math.min(6,Math.max(.3,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;apply()}
 function focusLane(l){const W=svg.clientWidth;const span=(LN[l].t+1)*LW;k=Math.min(W/span,1.2);const cx=LXS[l]+LN[l].t*LW/2;const st=N.filter(o=>o.ln===l);const y0=st.length?Math.min(...st.map(o=>o.yy)):0;tx=W/2-cx*k;ty=40-y0*k;apply()}
-let lastW=0;function home(){if(!WW)return;const W=svg.clientWidth;k=Math.max(Math.min(W/WW,1),0.62);tx=W/WW<0.62?4:(W-WW*k)/2;ty=4;apply()}
+let lastW=0;function home(){if(!WW)return;const W=svg.clientWidth;k=Math.max(Math.min(W/WW,1),0.62);tx=W/WW<0.62?4:(W-WW*k)/2;ty=36;apply()}
 const ro=new ResizeObserver(()=>{const W=svg.clientWidth;if(W!==lastW){lastW=W;home()}});ro.observe(svg);
 const P=new Map();let mv=0,last=null;
 svg.addEventListener('pointerdown',e=>{if(e.isPrimary)P.clear();try{svg.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;last=null});
