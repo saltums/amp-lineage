@@ -45,6 +45,13 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 #fv .nd rect{fill:var(--panel);stroke-width:1.5}#fv .nd text{fill:var(--ink);font-size:13px;font-weight:600}#fv .nd .s{fill:var(--mute);font-size:10.5px;font-weight:400}
 #fv .nd{cursor:pointer}#fv .me rect{fill:#2a2310;stroke-width:2.5}#fv .ed{fill:none;stroke-width:2.2}#fv .ed.k{stroke:var(--tk)}#fv .ed.i{stroke:var(--ti);stroke-dasharray:6 4}#fv .ed.c{stroke:var(--tc);stroke-dasharray:2 4}#fv .ed.p{stroke:var(--tp)}
 #fv .pl rect{rx:9}#fv .pl text{font-size:10.5px;font-weight:700;fill:#111}#fv .hdr{fill:var(--mute);font-size:11px}
+#fv .me rect{fill:#3a2c08}#fv .me .glow{fill:none;stroke:var(--acc);stroke-width:3;opacity:.55;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.15;stroke-width:2}50%{opacity:.85;stroke-width:6}}
+#fv .sc rect{fill:var(--bg);stroke-width:1.2}#fv .sc text{fill:#cfcdc8;font-size:10.5px}#fv .sc{cursor:pointer}#fv .sb{fill:var(--mute);font-size:11px}
+#rel .trail{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:11.5px;margin-bottom:4px;color:var(--mute)}#rel .cr{border:0;background:none;color:var(--mute);text-decoration:underline;padding:2px 0;cursor:pointer;font-size:11.5px}#rel .cur{color:var(--acc)}#rel .sep{opacity:.6}
+#rel{border-left:4px solid var(--acc)}
+.lit circle{stroke:var(--acc);stroke-width:3;fill:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}.lit text{fill:#fff;font-weight:700;font-size:11px}
+@media (prefers-reduced-motion:reduce){#fv .me .glow{animation:none;opacity:.7}}
 .hid,.xf.inl{display:none}.xf.inl.hot{display:inline}
 .dim{opacity:.12}
 .lit circle{stroke:var(--acc);stroke-width:3}.lit text{fill:#fff;font-weight:700}
@@ -244,31 +251,44 @@ function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font
 function loadIG(){if(!cb.querySelector('.instagram-media'))return;if(window.instgrm){instgrm.Embeds.process();return}const sc=document.createElement('script');sc.src='https://www.instagram.com/embed.js';sc.async=true;document.body.appendChild(sc)}
 const v=x=>x==null?'<span class="na">—</span>':esc(x);
 let FOC=null;const relBox=document.getElementById('rel');
-relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){FOC=f.dataset.f;mark();return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
+relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){goF(f.dataset.f);return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
 function centerOn(id){const o=by[id];const W=svg.clientWidth,H=svg.clientHeight;tx=W/2-(o.x+40)*k;ty=H*0.6-(o.yy)*k;apply()}
-let SAVED=null;function release(){FOC=null;mark();if(SAVED){({k,tx,ty}=SAVED);SAVED=null;apply()}}
-function tapSt(id){if(FOC===id){release();return}if(!FOC)SAVED={k,tx,ty};FOC=id;mark()}
+let SAVED=null,TRAIL=[];function release(){FOC=null;TRAIL=[];mark();if(SAVED){({k,tx,ty}=SAVED);SAVED=null;apply()}}
+function goF(id){const i=TRAIL.indexOf(id);if(i>=0)TRAIL=TRAIL.slice(0,i+1);else TRAIL.push(id);FOC=id;mark()}
+function tapSt(id){if(FOC===id){release();return}if(!FOC){SAVED={k,tx,ty};TRAIL=[]}goF(id)}
 function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e[1]);if(e[1]===id)ids.add(e[0])});const os=[...ids].map(i=>by[i]);
   const x0=Math.min(...os.map(o=>o.x))-14,x1=Math.max(...os.map(o=>o.x))+BW+34,y0=Math.min(...os.map(o=>o.yy))-8,y1=Math.max(...os.map(o=>o.yy))+BH+8;
   const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
   k=Math.max(.3,Math.min(W/(x1-x0),ah/(y1-y0),1.3));tx=(W-(x1-x0)*k)/2-x0*k;ty=top+(ah-(y1-y0)*k)/2-y0*k;apply()}
 const fv=document.getElementById('fv');
 function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現',p:'設計者'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)'};
-  const up=E.filter(e=>e[1]===id).map(e=>({id:e[0],t:e[2]})),dn=E.filter(e=>e[0]===id).map(e=>({id:e[1],t:e[2]}));
-  relBox.innerHTML=`<div class="hd"><b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　もう一度タップで解除</div>`;relBox.hidden=false;
+  const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
+  const up=UP(id),dn=DN(id);
+  const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
+  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd"><b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　中央をタップで解除</div>`;relBox.hidden=false;
   fv.classList.add('on');svg.style.visibility='hidden';
-  const W=fv.clientWidth,H=fv.clientHeight,top=relBox.offsetHeight+14,NH=40,G=6,NX=46,NW=W-NX-10;
-  let y=top+16,h='',pu=[],pd=[];
-  if(up.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↑ 元になった機種</text>`;up.forEach(()=>{pu.push(y);y+=NH+G});y+=14}
-  const yMe=y;y+=NH+26;if(dn.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↓ ここから生まれた機種</text>`;dn.forEach(()=>{pd.push(y);y+=NH+G})}
-  const node=(yy,a,t,cls)=>{const L=LN[a.ln];const pw=t?TY[t].length*11+12:0;return `<g class="nd ${cls}" data-n="${esc(a.id)}"><rect x="${NX}" y="${yy}" width="${NW}" height="${NH}" rx="10" stroke="${L.c}"/>${t?`<g class="pl"><rect x="${NX+8}" y="${yy+11}" width="${pw}" height="18" style="fill:${TC[t]};stroke:none"/><text x="${NX+8+pw/2}" y="${yy+24}" text-anchor="middle">${TY[t]}</text></g>`:''}<text x="${NX+16+pw}" y="${yy+18}">${esc(a.f.length>22?a.f.slice(0,21)+'…':a.f)}</text><text class="s" x="${NX+16+pw}" y="${yy+32}">${esc(MKR[a.m].n)}・${esc(String(a.y))}</text></g>`};
+  const W=fv.clientWidth,H=fv.clientHeight,top=relBox.offsetHeight+14,G=6,NX=46,NW=W-NX-10;
+  const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
+  // その先（2世代目）を小さなチップで並べる。exclude は今の中心機種
+  const subs=(x,dir)=>{const L=(dir<0?UP(x):DN(x)).filter(q=>q.id!==id);return L};
+  const subRow=(x0,y0,L,dir)=>{let x=x0+(dir<0?0:0),out=`<text class="sb" x="${x0}" y="${y0+12}">${dir<0?'←':'→'}</text>`;x+=14;let n=0;
+    for(const q of L){const nm=by[q.id].n;const w=tw(nm)+16;if(x+w>NX+NW-8){out+=`<text class="sb" x="${x}" y="${y0+12}">+${L.length-n}</text>`;break}
+      out+=`<g class="sc" data-n="${esc(q.id)}"><rect x="${x}" y="${y0}" width="${w}" height="17" rx="8.5" style="stroke:${TC[q.t]}"/><text x="${x+8}" y="${y0+12.5}">${esc(nm)}</text></g>`;x+=w+4;n++}return out};
+  let y=top+14,h='',rows=[];
+  const node=(yy,a,t,cls,L,dir)=>{const NH=L&&L.length?58:40;const Ln=LN[a.ln];const pw=t?TY[t].length*11+12:0;
+    let g=`<g class="nd ${cls}" data-n="${esc(a.id)}"><rect x="${NX}" y="${yy}" width="${NW}" height="${NH}" rx="10" stroke="${Ln.c}"/>${t?`<g class="pl"><rect x="${NX+8}" y="${yy+11}" width="${pw}" height="18" style="fill:${TC[t]};stroke:none"/><text x="${NX+8+pw/2}" y="${yy+24}" text-anchor="middle">${TY[t]}</text></g>`:''}<text x="${NX+16+pw}" y="${yy+18}">${esc(a.f.length>22?a.f.slice(0,21)+'…':a.f)}</text><text class="s" x="${NX+16+pw}" y="${yy+32}">${esc(MKR[a.m].n)}・${esc(String(a.y))}</text></g>`;
+    if(L&&L.length)g+=subRow(NX+10,yy+38,L,dir);return [g,NH]};
+  const pu=[],pd=[];
+  if(up.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↑ 元になった機種（← はさらにその元）</text>`;up.forEach(u=>{const L=subs(u.id,-1);const [g,nh]=node(y,by[u.id],u.t,'',L,-1);rows.push(g);pu.push([y,nh]);y+=nh+G});y+=14}
+  const yMe=y,MH=48;y+=MH+26;
+  if(dn.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↓ ここから生まれた機種（→ はさらにその先）</text>`;dn.forEach(u=>{const L=subs(u.id,1);const [g,nh]=node(y,by[u.id],u.t,'',L,1);rows.push(g);pd.push([y,nh]);y+=nh+G})}
   const arc=(ya,yb,t,i)=>{const g=NX-10-i*4;return `<path class="ed ${t}" d="M${NX} ${ya}H${g}V${yb}H${NX}"/>`};
-  up.forEach((u,i)=>h+=arc(pu[i]+NH/2,yMe+NH/2-6,u.t,i));dn.forEach((u,i)=>h+=arc(yMe+NH/2+6,pd[i]+NH/2,u.t,i));
-  up.forEach((u,i)=>h+=node(pu[i],by[u.id],u.t,''));dn.forEach((u,i)=>h+=node(pd[i],by[u.id],u.t,''));h+=node(yMe,o,null,'me');
-  if(!up.length&&!dn.length)h+=`<text class="hdr" x="${W/2}" y="${yMe+NH+30}" text-anchor="middle">出典のある系譜のつながりはまだありません</text>`;
-  const pl='';const need=y+10;
-  fv.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,need)}`);fv.setAttribute('preserveAspectRatio','xMidYMin meet');
-  fv.innerHTML=h+pl;res.innerHTML=`関連 ${up.length+dn.length}機種`}
+  up.forEach((u,i)=>h+=arc(pu[i][0]+20,yMe+MH/2-6,u.t,i));dn.forEach((u,i)=>h+=arc(yMe+MH/2+6,pd[i][0]+20,u.t,i));
+  h+=rows.join('');
+  const Lm=LN[o.ln];h+=`<g class="nd me" data-n="${esc(id)}"><rect class="glow" x="${NX-3}" y="${yMe-3}" width="${NW+6}" height="${MH+6}" rx="13"/><rect x="${NX}" y="${yMe}" width="${NW}" height="${MH}" rx="11" stroke="var(--acc)"/><text x="${NX+14}" y="${yMe+21}" style="font-size:15px;font-weight:700;fill:#fff">${esc(o.f.length>24?o.f.slice(0,23)+'…':o.f)}</text><text class="s" x="${NX+14}" y="${yMe+38}" style="fill:#e8d9b0">いま見ている機種・${esc(MKR[o.m].n)}・${esc(String(o.y))}</text></g>`;
+  if(!up.length&&!dn.length)h+=`<text class="hdr" x="${W/2}" y="${yMe+MH+30}" text-anchor="middle">出典のある系譜のつながりはまだありません</text>`;
+  const need=y+10;fv.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,need)}`);fv.setAttribute('preserveAspectRatio','xMidYMin meet');
+  fv.innerHTML=h;res.innerHTML=`関連 ${up.length+dn.length}機種`}
 fv.addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
 function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
