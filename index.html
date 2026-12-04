@@ -94,6 +94,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .tag{border-radius:999px;padding:3px 10px;font-size:12.5px;border:1px solid var(--c);color:var(--ink)}
 .deep{margin:8px 0 0;font-size:14px;line-height:1.65;color:#d6d4cf}
+.vrs{list-style:none;margin:6px 0 0;padding:0}.vrs li{border-left:3px solid var(--c,var(--acc));padding:6px 0 6px 10px;margin:0 0 6px;background:rgba(255,255,255,.03);border-radius:0 8px 8px 0}.vrs b{font-size:14px}.vrs i{font-style:normal;color:var(--mute);font-size:12px;margin-left:6px}.vrs span{display:block;font-size:13px;margin-top:2px}.vrs small{display:block;font-size:11px;margin-top:3px}.vrs small a{color:var(--mute)}
 .why{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 .srcs{font-size:12px;margin:4px 0 0;padding-left:18px;color:var(--mute)}.srcs li{margin:3px 0}
 .emb{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:6px}.emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -129,7 +130,8 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <section class="sheet" id="hw" aria-label="データの決め方"><button class="x" data-close="hw" aria-label="閉じる">✕</button><h2>データの決め方</h2>
 <p style="margin:0 0 8px;font-size:13.5px">各機種には「仕様」と「音の言葉」の2種類のデータがあります。どちらも出典がある項目だけを付け、分からない項目は「—」にして絞り込みの対象から外しています。</p>
 <table>
-<tr><td>写真</td><td>Wikimedia Commonsにある、自由に使えるライセンスの写真だけを載せています。撮影者とライセンスは写真の下に表示。復刻版や別の年式の写真はその旨を書いています。</td></tr>
+<tr><td>写真</td><td>Wikimedia Commonsにある、自由に使えるライセンスの写真だけを載せています。撮影者とライセンスは写真の下に表示。復刻版や別の年式の写真はその旨を書いています。中身（シャーシ）の写真は使わず、アンプの外観だけを載せます。</td></tr>
+<tr><td>特別仕様</td><td>限定版・シグネチャー・少数だけ作られた型など。出典で確かめられたものだけを機種ページの「特別仕様・レアな派生」に載せ、検索でも名前で見つかります。</td></tr>
 <tr><td>路線</td><td>太い色の線は「同じメーカー」を表し、系譜ではありません。大手は単独の路線、小さいメーカーは国ごとにまとめた列に置き、同じメーカーの機種どうしだけを結んでいます。系譜は細い灰色の線（直系＝同じメーカー内の改良、影響、再現、設計者の移動）で示します。路線名をタップするとメーカーの説明が開きます。</td></tr>
 <tr><td>仕様</td><td>出力管・出力（W）・整流・チャンネル数・スピーカー・種類。メーカーや雑誌、販売店の仕様表から。</td></tr>
 <tr><td>音の言葉</td><td>雑誌・メーカー・百科事典で実際に使われている言葉をタグにしたもの（例：「ヘッドルームが広い」「早く歪む」）。Tweed期は早く歪み圧縮感が強く、ブラックフェイス期はヘッドルームが最も広い、などの時代傾向はTape Opの解説に基づきます。</td></tr>
@@ -239,7 +241,7 @@ function label(set,isSpec){if(!set.size)return '指定なし';const names=[...se
 function mark(){
   svg.querySelectorAll('.hid').forEach(x=>x.classList.remove('hid'));
   const s=norm(q.value);const P2=preds();const full=new Set(),near=new Set();
-  N.forEach(o=>{const ex=(o.ex||[]).flatMap(x=>[x.n,...(x.a||[])]);const hay=norm([o.n,o.f,MKR[o.m].n,o.c,...ex].join(' '));if(s&&!hay.includes(s))return;
+  N.forEach(o=>{const ex=(o.ex||[]).flatMap(x=>[x.n,...(x.a||[])]);const hay=norm([o.n,o.f,MKR[o.m].n,o.c,...ex,...(o.vr||[]).map(v=>v.n)].join(' '));if(s&&!hay.includes(s))return;
     if(!P2.length){full.add(o.id);return}const n=P2.filter(p=>p(o)).length;if(n===P2.length)full.add(o.id);else if(n*2>=P2.length&&n>0)near.add(o.id)});
   const act=s||P2.length;
   svg.querySelectorAll('.st').forEach(g=>{const id=g.dataset.id;g.classList.toggle('dim',!!act&&!full.has(id)&&!near.has(id));g.classList.toggle('lit',!!act&&full.has(id));g.classList.toggle('near',!!act&&near.has(id))});
@@ -272,7 +274,7 @@ function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現
   const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
   const up=UP(id),dn=DN(id);
   const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
-  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　中央をタップで解除</div>`;relBox.hidden=false;
+  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}${(o.vr||[]).length?`・<b style="color:var(--acc)">特別仕様${o.vr.length}件</b>`:''}　／　中央をタップで解除</div>`;relBox.hidden=false;
   fv.classList.add('on');svg.style.visibility='hidden';
   const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';const W=fv.clientWidth,H=fv.clientHeight,top=0,G=6,NX=46,NW=W-NX-10;
   const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
@@ -302,6 +304,7 @@ function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
   cb.innerHTML=`${photo(o)}${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
   <div class="spec"><div><b>種類</b><span>${v(sp.k)}</span></div><div><b>出力管</b><span>${v(sp.pt)}</span></div><div><b>出力</b><span>${sp.w==null?v(null):esc(sp.w)+'W'}</span></div><div><b>整流</b><span>${v(sp.rc)}</span></div><div><b>ch</b><span>${v(sp.ch)}</span></div><div><b>スピーカー</b><span>${v(sp.spk)}</span></div></div>
+  ${(o.vr||[]).length?`<div class="lbl">特別仕様・レアな派生（${o.vr.length}）</div><ul class="vrs">${o.vr.map(x=>`<li><b>${esc(x.n)}</b>${x.y&&x.y!=='—'?`<i>${esc(x.y)}</i>`:''}<span>${esc(x.t)}</span><small>${x.src.map(k=>SRC[k]?`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0].split(':')[0])}</a>`:'').join('・')}</small></li>`).join('')}</ul>`:''}
   <div class="lbl">音の言葉</div><div class="row">${o.tg.length?o.tg.map(t=>`<span class="tag">${esc(TAG[t])}</span>`).join(''):'<span class="na">出典で言葉にされた特徴はまだ未登録</span>'}</div>
   <p class="why">根拠：${esc(o.why||'')}</p>
   ${(o.ex||[]).length?`<div class="lbl">この音の例</div><div class="row">${o.ex.map(x=>`<span class="chip" style="cursor:default">${esc(x.n)}</span>`).join('')}</div>`:''}
