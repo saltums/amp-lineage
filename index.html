@@ -41,7 +41,7 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 #rel .rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px 2px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;font-size:12px}
 #rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}
 #fv{display:none}#fv.on{display:block}#fv.on~.zb{display:none}
-#fv{position:absolute;inset:0;width:100%;height:100%;background:var(--bg);touch-action:manipulation}
+#fv{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;background:var(--bg);touch-action:manipulation}
 #fv .nd rect{fill:var(--panel);stroke-width:1.5}#fv .nd text{fill:var(--ink);font-size:13px;font-weight:600}#fv .nd .s{fill:var(--mute);font-size:10.5px;font-weight:400}
 #fv .nd{cursor:pointer}#fv .me rect{fill:#2a2310;stroke-width:2.5}#fv .ed{fill:none;stroke-width:2.2}#fv .ed.k{stroke:var(--tk)}#fv .ed.i{stroke:var(--ti);stroke-dasharray:6 4}#fv .ed.c{stroke:var(--tc);stroke-dasharray:2 4}#fv .ed.p{stroke:var(--tp)}
 #fv .pl rect{rx:9}#fv .pl text{font-size:10.5px;font-weight:700;fill:#111}#fv .hdr{fill:var(--mute);font-size:11px}
@@ -65,11 +65,11 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 .zb{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
 .zb button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:18px;cursor:pointer}
 footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:stretch}
-.fbtn{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;text-align:left}
+.fbtn{white-space:nowrap;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px;padding:0 6px;text-align:left}
 .fbtn svg{width:22px;height:22px;flex:none}
 .fbtn small{display:block;font-weight:400;font-size:11px;color:var(--mute);max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbtn.on{border-color:var(--acc)}
-#res{font-size:12px;color:var(--mute);align-self:center;padding:0 4px;text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
+#res{white-space:nowrap;font-size:11.5px;color:var(--mute);align-self:center;padding:0 4px;text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:82dvh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -16px 48px rgba(0,0,0,.6);transform:translateY(105%);transition:transform .25s;max-width:680px;margin:0 auto;z-index:4;border:1px solid var(--line);border-bottom:0}
 .sheet.on{transform:none}
 #bd{position:fixed;inset:0;z-index:3;display:none;background:rgba(0,0,0,.35)}#bd.on{display:block}
@@ -267,7 +267,7 @@ function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現
   const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
   relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd"><b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　中央をタップで解除</div>`;relBox.hidden=false;
   fv.classList.add('on');svg.style.visibility='hidden';
-  const W=fv.clientWidth,H=fv.clientHeight,top=relBox.offsetHeight+14,G=6,NX=46,NW=W-NX-10;
+  const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';const W=fv.clientWidth,H=fv.clientHeight,top=0,G=6,NX=46,NW=W-NX-10;
   const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
   // その先（2世代目）を小さなチップで並べる。exclude は今の中心機種
   const subs=(x,dir)=>{const L=(dir<0?UP(x):DN(x)).filter(q=>q.id!==id);return L};
