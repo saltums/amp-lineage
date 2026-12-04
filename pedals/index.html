@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歪みエフェクターの系譜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ライブハウスの暗がりで見る路線図。静かで、選んだ線だけが光る
+   IDEA: 地下鉄の路線図。系統=路線、機種=駅、影響=乗り換え
+   PICTURE: 縦に流れる12本の路線と駅
+   COLOUR: ほぼ黒の地、路線は各色を控えめに。選択時だけ彩度を上げる
+   LAYOUT: 1画面固定。検索 → 路線図 → 絞り込み */
+:root{color-scheme:dark;--bg:#0f1012;--panel:#17181b;--card:#1d1f23;--ink:#ecebe8;--mute:#8d8c88;--line:#2a2c31;--acc:#f2b134;--tk:#ecebe8;--ti:#6aa8ff;--tc:#8bd17c;--tp:#f2b134}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans JP",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:12px 14px 10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+h1{font-size:19px;line-height:1.1;margin:0;font-weight:700;letter-spacing:.01em}
+h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.how{border:1px solid var(--line);background:transparent;border-radius:999px;height:32px;padding:0 12px;font-size:12px;cursor:pointer;color:var(--mute)}
+.sr{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 6px 0 12px;height:44px;color:var(--mute)}
+.sr input{flex:1;border:0;background:none;font-size:16px;outline:none;height:100%;color:var(--ink)}
+.sr:focus-within{border-color:var(--acc)}
+#clr{border:0;background:none;width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--mute)}
+#stage{position:relative;overflow:hidden;touch-action:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#g{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.spur{stroke-width:3!important}.trunk{fill:none;stroke-width:5;stroke-linecap:round;opacity:.55;transition:opacity .2s}
+.st circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:opacity .2s}
+.st text{font-size:9.5px;fill:#c9c7c2;pointer-events:none}
+.st{cursor:pointer}
+.xf{fill:none;stroke:#4a4c52;stroke-width:1.4;opacity:.35;transition:opacity .2s}.xf.hot{opacity:1;stroke:#cfcdc8}.xf.i{stroke-dasharray:4 3}.xf.c{stroke-dasharray:1.5 3}.xf.p{stroke:var(--acc);stroke-width:1.6}
+.xf.hot{opacity:1;stroke-width:2.4}.xf.hot.k{stroke:var(--tk)}.xf.hot.i{stroke:var(--ti)}.xf.hot.c{stroke:var(--tc)}.xf.hot.p{stroke:var(--tp)}
+#rel{position:absolute;left:6px;right:6px;top:6px;background:rgba(23,24,27,.95);border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12px;max-height:42%;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
+#rel .hd{display:flex;align-items:center;gap:8px;margin-bottom:2px}#rel .hd b{font-size:14px;flex:1}
+#rel .go{border:0;background:var(--acc);color:#1a1406;font-weight:700;border-radius:999px;height:30px;padding:0 12px;cursor:pointer}
+#rel .rw{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}#rel .rw>span{color:var(--mute);font-size:11px;flex:none;margin-right:2px}
+#rel .rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px 2px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;font-size:12px}
+#rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}
+#fv{display:none}#fv.on{display:block}#fv.on~.zb{display:none}
+#fv{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;background:var(--bg);touch-action:manipulation}
+#fv .nd rect{fill:var(--panel);stroke-width:1.5}#fv .nd text{fill:var(--ink);font-size:13px;font-weight:600}#fv .nd .s{fill:var(--mute);font-size:10.5px;font-weight:400}
+#fv .nd{cursor:pointer}#fv .me rect{fill:#2a2310;stroke-width:2.5}#fv .ed{fill:none;stroke-width:2.2}#fv .ed.k{stroke:var(--tk)}#fv .ed.i{stroke:var(--ti);stroke-dasharray:6 4}#fv .ed.c{stroke:var(--tc);stroke-dasharray:2 4}#fv .ed.p{stroke:var(--tp)}
+#fv .pl rect{rx:9}#fv .pl text{font-size:10.5px;font-weight:700;fill:#111}#fv .hdr{fill:var(--mute);font-size:11px}
+#fv .me rect{fill:#3a2c08}#fv .me .glow{fill:none;stroke:var(--acc);stroke-width:3;opacity:.55;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.15;stroke-width:2}50%{opacity:.85;stroke-width:6}}
+#fv .sc rect{fill:var(--bg);stroke-width:1.2}#fv .sc text{fill:#cfcdc8;font-size:10.5px}#fv .sc{cursor:pointer}#fv .sb{fill:var(--mute);font-size:11px}
+#rel .trail{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:11.5px;margin-bottom:4px;color:var(--mute)}#rel .cr{border:0;background:none;color:var(--mute);text-decoration:underline;padding:2px 0;cursor:pointer;font-size:11.5px}#rel .cur{color:var(--acc)}#rel .sep{opacity:.6}
+#rel{border-left:4px solid var(--acc)}
+.lit circle{stroke:var(--acc);stroke-width:3;fill:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}.lit text{fill:#fff;font-weight:700;font-size:11px}
+@media (prefers-reduced-motion:reduce){#fv .me .glow{animation:none;opacity:.7}}
+.ph{margin:0 0 10px}.ph img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;background:#000}.ph figcaption{font-size:10.5px;color:var(--mute);margin-top:4px;line-height:1.4}.ph a{color:var(--mute)}
+#rel .th{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.hid,.xf.inl{display:none}.xf.inl.hot{display:inline}
+.dim{opacity:.12}
+.lit circle{stroke:var(--acc);stroke-width:3}.lit text{fill:#fff;font-weight:700}
+.near circle{stroke:var(--acc);stroke-dasharray:2 2}
+.on .trunk{opacity:.9}
+.mlink{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:13px}
+.lane{font-size:11px;font-weight:700;cursor:pointer}.hdbg{fill:var(--bg);opacity:.92}#g{-webkit-user-select:none;user-select:none}
+.era{font-size:10px;fill:#5c5b58;font-weight:700}
+.lg{position:absolute;left:8px;bottom:8px;background:rgba(15,16,18,.85);border:1px solid var(--line);border-radius:10px;padding:4px 8px;max-width:calc(100% - 170px);font-size:10.5px;line-height:1.6;color:var(--mute);display:flex;gap:2px 12px;pointer-events:none;flex-wrap:wrap}
+.lg i{display:inline-block;width:18px;border-top:1.5px solid #6a6c72;vertical-align:middle;margin-right:4px}
+.zb{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.zb button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:18px;cursor:pointer}
+footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:stretch}
+.fbtn{white-space:nowrap;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px;padding:0 6px;text-align:left}
+.fbtn svg{width:22px;height:22px;flex:none}
+.fbtn small{display:block;font-weight:400;font-size:11px;color:var(--mute);max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbtn.on{border-color:var(--acc)}
+#res{white-space:nowrap;font-size:11.5px;color:var(--mute);align-self:center;padding:0 4px;text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:82dvh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -16px 48px rgba(0,0,0,.6);transform:translateY(105%);transition:transform .25s;max-width:680px;margin:0 auto;z-index:4;border:1px solid var(--line);border-bottom:0}
+.sheet.on{transform:none}
+#bd{position:fixed;inset:0;z-index:3;display:none;background:rgba(0,0,0,.35)}#bd.on{display:block}
+.sheet h2{font-size:20px;margin:0 44px 6px 0;font-weight:700}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:18px;cursor:pointer;color:var(--mute)}
+.grp{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:36px;background:var(--panel);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--acc);color:#1a1406;border-color:var(--acc);font-weight:700}
+.chip svg{width:16px;height:16px}
+.sbar{display:flex;gap:8px;margin-top:16px}.sbar .chip{flex:1;justify-content:center;min-height:44px}
+.primary{background:var(--acc)!important;color:#1a1406!important;border-color:var(--acc)!important;font-weight:700}
+#card{--c:var(--acc)}
+#card h2{font-size:24px;line-height:1.15}
+.lineb{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-bottom:6px}.lineb i{width:22px;height:5px;border-radius:3px;background:var(--c)}
+.meta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.spec div{background:var(--panel);border-radius:10px;padding:6px 8px}.spec b{display:block;font-size:11px;color:var(--mute);font-weight:400}.spec span{font-size:14px;font-weight:600}
+.lbl{font-size:12px;color:var(--mute);margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{border-radius:999px;padding:3px 10px;font-size:12.5px;border:1px solid var(--c);color:var(--ink)}
+.deep{margin:8px 0 0;font-size:14px;line-height:1.65;color:#d6d4cf}
+.vrs{list-style:none;margin:6px 0 0;padding:0}.vrs li{border-left:3px solid var(--c,var(--acc));padding:6px 0 6px 10px;margin:0 0 6px;background:rgba(255,255,255,.03);border-radius:0 8px 8px 0}.vrs b{font-size:14px}.vrs i{font-style:normal;color:var(--mute);font-size:12px;margin-left:6px}.vrs span{display:block;font-size:13px;margin-top:2px}.vrs small{display:block;font-size:11px;margin-top:3px}.vrs small a{color:var(--mute)}
+.why{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.srcs{font-size:12px;margin:4px 0 0;padding-left:18px;color:var(--mute)}.srcs li{margin:3px 0}
+.emb{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:6px}.emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.na{color:var(--mute);font-size:12px}
+.case{background:var(--acc);color:#1a1406;font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px;display:inline-block;margin-bottom:8px}
+#card a{color:var(--ink)}
+#hw table{border-collapse:collapse;width:100%;font-size:12.5px}#hw td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}#hw td:first-child{white-space:nowrap;font-weight:700}
+#vwb{margin-left:auto}.gcb{border-color:var(--acc);color:var(--acc);margin-right:6px}
+#gcB{text-align:center;min-height:300px}
+.cap{width:110px;height:110px;margin:40px auto 12px;border-radius:50%;background:linear-gradient(180deg,var(--acc) 50%,#ecebe8 50%);box-shadow:0 0 0 4px #0003 inset;animation:shake .5s ease-in-out 2,pop .3s .9s forwards}
+.cap.rare{background:linear-gradient(180deg,#ff5fa2 50%,#ffd84a 50%);box-shadow:0 0 30px #ff5fa2}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.gr{animation:rv .35s ease-out}@keyframes rv{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.rk{display:inline-block;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;margin:4px 0 8px;background:var(--line);color:var(--ink)}
+.rk.rare{background:linear-gradient(90deg,#ff5fa2,#ffd84a);color:#1a1406}
+#gcB .ph img{max-height:170px;object-fit:cover}
+#gcB h2{margin:4px 0 2px}#gcB .t{font-size:13.5px;text-align:left;margin:8px 0}
+.gbtn{display:flex;gap:8px;justify-content:center;margin-top:10px}.gbtn button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card,#222);color:var(--ink);font-weight:700;font-size:14px}.gbtn .p{background:var(--acc);color:#1a1406;border-color:var(--acc)}
+
+#sc{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:manipulation}
+body.vsc #sc{display:block}body.vsc #g,body.vsc .lg,body.vsc .zb{display:none}
+#sc .ax{stroke:var(--line);stroke-width:1}#sc text{fill:var(--mute);font-size:10px}#sc .dt text{fill:var(--ink);font-size:9px}
+#sc .dt circle{stroke:#0008;stroke-width:1}
+body.tc .st circle{fill:#555;stroke:#777}
+body.tc .st[data-pt='オーバードライブ'] circle{fill:#7bd389;stroke:#7bd389}body.tc .st[data-pt='ディストーション'] circle{fill:#f08a3c;stroke:#f08a3c}body.tc .st[data-pt='ファズ'] circle{fill:#c58bff;stroke:#c58bff}
+#sc .dt circle{fill:#777}
+#ptl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px 12px;background:#000a;border-radius:10px;padding:8px 10px;font-size:11.5px;pointer-events:none}#ptl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+body.tc .lg{display:none}body.tc:not(.vsc) #ptl{top:8px;bottom:auto}
+.vws{display:grid;gap:8px}.vws button{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}.vws button b{display:block;font-size:15px}.vws button span{font-size:12px;color:var(--mute)}.vws button.on{border-color:var(--acc)}
+#cmpb{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--acc);color:#1a1406;font-weight:700;border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:8px;align-items:center;z-index:5;font-size:13px;box-shadow:0 4px 16px #0008}#cmpb[hidden]{display:none}#cmpb button{border:0;background:#0002;border-radius:50%;width:26px;height:26px;font-weight:700}
+.ct{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.ct th,.ct td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top;text-align:left}.ct th{width:22%;color:var(--mute);font-weight:600}.ct td.df{color:var(--acc);font-weight:700}.ct thead td{font-weight:800;font-size:14px;border:0}
+</style>
+</head>
+<body>
+<header>
+  <h1><span></span>歪みエフェクターの系譜</h1><a href="../" class="how" style="display:inline-flex;align-items:center;text-decoration:none">アンプ</a><button id="vwb" class="how gcb">見方</button><button id="how" class="how" aria-label="データの決め方">？</button>
+  <label class="sr"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="機種名・メーカー名で探す（クローンも）" aria-label="検索"><button id="clr" aria-label="クリア">✕</button></label>
+</header>
+<main id="stage">
+  <svg id="g" role="img" aria-label="歪みエフェクターの系譜図"></svg>
+  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じ系統</span><span><i style="border-color:var(--tk)"></i>直系</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>再現</span></div>
+  <svg id="fv" aria-label="つながりの図"></svg>
+  <svg id="sc" aria-label="年代と出力の散布図"></svg>
+  <div id="ptl" hidden></div>
+  <div id="cmpb" hidden><span>比べる相手の駅をタップ</span><button id="cmpx" aria-label="取り消す">✕</button></div>
+  <div id="rel" hidden></div>
+  <div class="zb"><button id="zo" aria-label="縮小">−</button><button id="zf" aria-label="全体">⤢</button><button id="zi" aria-label="拡大">＋</button></div>
+</main>
+<footer>
+  <button class="fbtn" id="bSpec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="15" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21h6M12 8v6" stroke="currentColor" stroke-width="2"/></svg><span>種類・国で絞る<small id="nSpec">指定なし</small></span></button>
+  <button class="fbtn" id="bTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q3-8 6 0t6 0 6 0 2-2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>系統で絞る<small id="nTag">指定なし</small></span></button>
+  <div id="res"></div>
+</footer>
+
+<section class="sheet" id="sf" aria-label="絞り込み"><button class="x" data-close="sf" aria-label="閉じる">✕</button><h2 id="sfT"></h2><div id="sfB"></div>
+<div class="sbar"><button class="chip" id="sfReset">選択を外す</button><button class="chip primary" data-close="sf">結果を見る</button></div></section>
+
+<section class="sheet" id="card" aria-live="polite"><button class="x" data-close="card" aria-label="閉じる">✕</button><div id="cb"></div></section>
+
+<section class="sheet" id="vw" aria-label="見方"><button class="x" data-close="vw" aria-label="閉じる">✕</button><h2>見方を選ぶ</h2><div class="vws">
+<button data-vw="map"><b>路線図</b><span>系統ごとの線で系譜をたどる（いつもの表示）</span></button>
+<button data-vw="tube"><b>種類で色分け</b><span>駅をオーバードライブ／ディストーション／ファズで塗り分ける</span></button>
+<button data-vw="cmp"><b>2機種を比べる</b><span>機種ページの「比べる」を押して、相手の駅をタップ</span></button></div></section>
+<section class="sheet" id="cmp" aria-label="比較"><button class="x" data-close="cmp" aria-label="閉じる">✕</button><div id="cmpB"></div></section>
+<section class="sheet" id="hw" aria-label="データの決め方"><button class="x" data-close="hw" aria-label="閉じる">✕</button><h2>データの決め方</h2>
+<p style="margin:0 0 8px;font-size:13.5px">歪み系（オーバードライブ・ディストーション・ファズ）だけを集めています。全機種に出典があり、出典で確かめられない項目は載せていません。</p>
+<table>
+<tr><td>路線</td><td>色の線は「系統」です（TS系、Big Muff系など）。出典で「〇〇が元」「〇〇のクローン」と書かれているものだけを、その系統に入れています。2つの系統にまたがる機種は、最初の系統の線に置き、もう一方は「系統で絞る」で見つかります。</td></tr>
+<tr><td>つながり</td><td>細い線は、直系（同じメーカー内の改良）、影響（別メーカーが元にした）、再現（クローン・復刻）です。出典に書かれた関係だけを結んでいます。</td></tr>
+<tr><td>年不明</td><td>登場年を出典で確かめられなかった機種は、各路線のいちばん下の「年不明」駅にまとめています。個人や小さな工房のペダルの多くはここに入ります。駅を開くと1台ずつ出典つきで並びます。</td></tr>
+<tr><td>出典の性質</td><td>Wikipedia・ギター誌・メーカー公式のほか、クローン一覧には Effects Database（機材データベース）や GuitarPedalX の特集を使っています。Effects Database の「関連機種」は関係の種類までは書いていないため、系統の仲間という程度の意味です。</td></tr>
+<tr><td>年の食い違い</td><td>資料によって年が違うものは本文にその旨を書いています（例：DS-2、DOD 250）。</td></tr>
+<tr><td>一致／近い</td><td>選んだ条件をすべて満たすと「一致」、半分以上満たすと「近い」として点線で示します。</td></tr>
+</table></section>
+
+<script>
+{
+let MKR={},LN=[],LANES=[],LC=[],LXS=[];
+const CTY=['米国','英国','欧州','日本','その他'];const ctyOf=c=>CTY.includes(c)?c:(['ドイツ','フィンランド'].includes(c)?'欧州':'その他');
+const PT={'オーバードライブ':'#7bd389','ディストーション':'#f08a3c','ファズ':'#c58bff'};const PTK={od:'オーバードライブ',dis:'ディストーション',fuzz:'ファズ'};
+const ptKey=o=>(o.ks||[]).length===1?PTK[o.ks[0]]:'';
+let ERAS=['〜64','65–69','70s','80s','90s','00s','10s','20s','年不明'];let TOTAL=0;
+const svg=document.getElementById('g'),q=document.getElementById('q'),res=document.getElementById('res');
+const cb=document.getElementById('cb'),card=document.getElementById('card');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let N=[],E=[],SRC={},TAG={},by={},WW=0,WH=0,k=1,tx=0,ty=0,LX0=[];
+const LX=40,LW=76,TOP=34,BW=70,BH=22,GAP=2,BAND=18;
+// 仕様フィルタの定義
+const SPEC=[
+ {g:'種類',o:[['オーバードライブ',a=>a.ks.includes('od')],['ディストーション',a=>a.ks.includes('dis')],['ファズ',a=>a.ks.includes('fuzz')]]},
+ {g:'国',o:[['国産（日本）',a=>!!a.jp]]}];
+const SEL={spec:new Set(),tag:new Set()};
+const TIC={hr:'M3 18h18M5 18V6M19 18V6',cl:'M4 12h16',eb:'M3 12l3-6 3 12 3-12 3 12 3-12 3 6',hg:'M3 18l3-12 2 12 2-12 2 12 2-12 2 12 2-12 2 12',mv:'M4 16h3l5 4V4L7 8H4z',cp:'M3 6h18M3 18h18M8 9l4 3-4 3M16 9l-4 3 4 3',ts:'M12 3v9M8 8l4 4 4-4M5 21h14',lo:'M2 12q5-10 10 0t10 0',mid:'M3 18q9-20 18 0',br:'M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4',pp:'M5 4h14v16H5zM9 14h6',vib:'M2 12q2-6 4 0t4 0 4 0 4 0 4 0',fx:'M4 4h16v16H4zM8 8h8v8H8z'};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TIC[k]||''}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+function layout(){
+  LXS=[];let x=LX;LN.forEach((l,i)=>{LXS[i]=x;x+=l.t*LW});
+  const cells={};N.forEach(o=>{const key=o.ln+'-'+o.r;(cells[key]=cells[key]||[]).push(o)});
+  // 各セルで駅をトラックに振り分け（Fenderは指定トラック、他は順番に）
+  const stack={};Object.entries(cells).forEach(([key,c])=>{const T=LN[c[0].ln].t;const cols=Array.from({length:T},()=>[]);c.forEach((o,i)=>{const t=o.tr!=null?o.tr:i%T;cols[t].push(o);o._t=t});cols.forEach(col=>col.forEach((o,i)=>{o._i=i;o._n=col.length}));stack[key]=Math.max(...cols.map(c=>c.length))});
+  const rh=ERAS.map((_,r)=>{let m=1;Object.entries(stack).forEach(([key,n])=>{if(+key.split('-')[1]===r)m=Math.max(m,n)});return Math.max(52,m*(BH+GAP)+14)+BAND});
+  const ry=[];let y=TOP;rh.forEach((h,i)=>{ry[i]=y;y+=h});
+  N.forEach(o=>{const tot=o._n*(BH+GAP)-GAP;o.x=LXS[o.ln]+o._t*LW+2;o.yy=ry[o.r]+BAND+(rh[o.r]-BAND-tot)/2+o._i*(BH+GAP)});
+  WW=x+4;WH=y+8;return {rh,ry};
+}
+function build(){
+  const {rh,ry}=layout();let h='<g id="w">';
+  ERAS.forEach((e,i)=>{h+=`<rect x="0" y="${ry[i]}" width="${WW}" height="${rh[i]}" fill="${i%2?'transparent':'rgba(255,255,255,.025)'}"/><text class="era" x="6" y="${ry[i]+30}">${e}</text>`});
+  const sx=o=>o.x+10,sy=o=>o.yy+BH/2;
+  LN.forEach((l,i)=>{const st=N.filter(o=>o.ln===i);const x0=LXS[i]+12;h+=`<g class="ln" data-l="${i}">`;if(i)h+=`<line x1="${LXS[i]-2}" y1="8" x2="${LXS[i]-2}" y2="${WH}" stroke="rgba(255,255,255,.05)"/>`;
+    if(l.m.length===1){for(let t=0;t<l.t;t++){const ss=st.filter(o=>o._t===t);if(!ss.length)continue;const ys=ss.map(sy),xx=sx(ss[0]);h+=`<path class="trunk${t?' spur':''}" d="M${xx} ${Math.min(...ys)-6}V${Math.max(...ys)+6}" stroke="${l.c}"/>`}}
+    else{l.m.forEach(mid=>{const ss=st.filter(o=>o.m===mid).sort((a,b)=>a.yy-b.yy);if(ss.length<2)return;h+=`<path class="trunk spur" d="M${ss.map(o=>sx(o)+' '+sy(o)).join('L')}" stroke="${l.c}"/>`})}
+    h+=`</g>`});
+  const slot={};E.forEach(([a,b,t])=>{const A=by[a],B=by[b];const inl=A.ln===B.ln&&t==='k';const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);
+    // 駅の円を通らないよう、縦は各駅の左の通路（x-8）、横は年代の境目（駅のない帯）を通す
+    const ca=x1-8,cb=x2-8,br=A.r===B.r?A.r:Math.max(A.r,B.r);slot[br]=(slot[br]||0)+1;const yh=ry[br]+3+((slot[br]-1)%5)*3;
+    const d=Math.abs(cb-ca)<1?`M${x1} ${y1}H${ca}V${y2}H${x2}`:`M${x1} ${y1}H${ca}V${yh}H${cb}V${y2}H${x2}`;
+    h+=`<path class="xf ${t}${inl?' inl':''}" data-a="${a}" data-b="${b}" d="${d}"/>`});
+  N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" data-pt="${ptKey(o)}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
+  svg.innerHTML=h+'</g><g id="hd"></g>';home();mark();
+}
+const w=()=>svg.querySelector('#w');
+function apply(){const g=w();g&&g.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);drawHd()}
+// メーカー名の見出しは縦に動かさず上に固定し、横だけ地図に合わせて動かす
+function drawHd(){const hd=svg.querySelector('#hd');if(!hd||!LN)return;const W=svg.clientWidth;let h=`<rect class="hdbg" x="0" y="0" width="${W}" height="26"/>`;
+  const last=[-1e9,-1e9];let two=false,t='';LN.forEach((l,i)=>{const x=tx+(LXS[i]+4)*k,x2=tx+((LXS[i+1]??WW)-2)*k;if(x2<0||x>W)return;const tw=[...l.n].reduce((s,c)=>s+(c.charCodeAt(0)>255?11:6.6),0)+10;const lx=Math.max(4,Math.min(x,x2-tw));const r=lx>=last[0]+4?0:lx>=last[1]+4?1:-1;if(r<0)return;if(r)two=true;last[r]=lx+tw;t+=`<text class="lane" data-l="${i}" x="${lx}" y="${r?31:16}" fill="${l.c}">${esc(l.n)} ›</text>`});
+  h=`<rect class="hdbg" x="0" y="0" width="${W}" height="${two?38:24}"/>`+t;
+  hd.innerHTML=h}
+function fit(){if(!WW)return;const W=svg.clientWidth,H=svg.clientHeight-58;k=Math.min(W/WW,H/WH);tx=(W-WW*k)/2;ty=Math.max(36,(H-WH*k)/2);apply()}
+function zoom(f,cx,cy){const nk=Math.min(6,Math.max(.3,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;apply()}
+function focusLane(l){const W=svg.clientWidth;const span=(LN[l].t+1)*LW;k=Math.min(W/span,1.2);const cx=LXS[l]+LN[l].t*LW/2;const st=N.filter(o=>o.ln===l);const y0=st.length?Math.min(...st.map(o=>o.yy)):0;tx=W/2-cx*k;ty=40-y0*k;apply()}
+let lastW=0;function home(){if(!WW)return;const W=svg.clientWidth;k=Math.max(Math.min(W/WW,1),0.62);tx=W/WW<0.62?4:(W-WW*k)/2;ty=36;apply()}
+const ro=new ResizeObserver(()=>{const W=svg.clientWidth;if(W!==lastW){lastW=W;home()}});ro.observe(svg);
+const P=new Map();let mv=0,last=null;
+svg.addEventListener('pointerdown',e=>{if(e.isPrimary)P.clear();try{svg.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;last=null});
+svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];mv+=Math.abs(dx)+Math.abs(dy);
+  if(P.size===1){P.set(e.pointerId,[e.clientX,e.clientY]);tx+=dx;ty+=dy;apply();return}
+  const r=svg.getBoundingClientRect();const o=[...P.values()].slice(0,2).map(q=>[q[0],q[1]]);P.set(e.pointerId,[e.clientX,e.clientY]);const n=[...P.values()].slice(0,2);
+  const mid=v=>[(v[0][0]+v[1][0])/2-r.left,(v[0][1]+v[1][1])/2-r.top],dist=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
+  const m0=mid(o),m1=mid(n);const nk=Math.min(6,Math.max(.3,k*dist(n)/dist(o)));const wx=(m0[0]-tx)/k,wy=(m0[1]-ty)/k;k=nk;tx=m1[0]-wx*k;ty=m1[1]-wy*k;apply()});
+svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<14){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st')||nearSt(e.clientX,e.clientY);if(t)tapSt(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l);else if(FOC)release()}P.delete(e.pointerId);if(P.size<2)last=null});
+svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);last=null});
+window.addEventListener('pointerup',e=>{if(e.target!==svg&&!svg.contains(e.target))P.delete(e.pointerId)});
+// 指で押しやすいよう、駅の外を押しても半径24px以内で一番近い駅を選ぶ
+function nearSt(cx,cy){const r=svg.getBoundingClientRect();let best=null,bd=24*24;N.forEach(o=>{if(svg.querySelector(`.st[data-id="${o.id}"]`)?.classList.contains('hid'))return;const x=r.left+tx+(o.x+10)*k,y=r.top+ty+(o.yy+BH/2)*k;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=o.id}});return best?svg.querySelector(`.st[data-id="${best}"]`):null}
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+svg.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapSt(t.dataset.id)}});
+const mid=()=>[svg.clientWidth/2,svg.clientHeight/2];
+document.getElementById('zi').onclick=()=>zoom(1.3,...mid());
+document.getElementById('zo').onclick=()=>zoom(1/1.3,...mid());
+document.getElementById('zf').onclick=fit;
+// sheets
+const sheets=['sf','card','hw','vw','cmp'];
+const bd=document.createElement('div');bd.id='bd';document.body.appendChild(bd);
+const syncBd=()=>bd.classList.toggle('on',sheets.some(s=>document.getElementById(s).classList.contains('on')));
+let SHOWN=0;function show(id){SHOWN=performance.now();sheets.forEach(s=>document.getElementById(s).classList.toggle('on',s===id));syncBd()}
+function hide(id){document.getElementById(id).classList.remove('on');syncBd();mark()}
+function closeAll(){sheets.forEach(s=>document.getElementById(s).classList.remove('on'));syncBd();mark()}
+// ポップアップの外をタップしたら閉じる（下の路線図やボタンには伝えない）
+bd.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
+bd.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-SHOWN<500)return;closeAll()});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){document.getElementById(c.dataset.close).classList.remove('on');syncBd();if(c.dataset.close==='card')mark()}});
+document.getElementById('how').onclick=()=>show('hw');
+
+// ---- 見方 ----
+const scv=document.getElementById('sc'),ptl=document.getElementById('ptl'),cmpb=document.getElementById('cmpb');
+let VIEW='map';
+function setView(v){if(v==='cmp'){hide('vw');alert2('機種ページの「比べる」から使えます');return}
+  VIEW=v;document.body.classList.toggle('tc',v==='tube'||v==='sc');document.body.classList.toggle('vsc',v==='sc');
+  document.querySelectorAll('[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
+  ptl.hidden=!(v==='tube'||v==='sc');if(!ptl.hidden){const c={};N.forEach(o=>{const k=ptKey(o)||'不明';c[k]=(c[k]||0)+1});ptl.innerHTML=Object.entries(PT).map(([k,col])=>`<span><i style="background:${col}"></i>${k}（${c[k]||0}）</span>`).join('')+`<span><i style="background:#777"></i>まとめ駅（${c['不明']||0}）</span>`}
+  if(v==='sc')drawSc();hide('vw')}
+function alert2(t){const b=document.getElementById('res');if(b){b.textContent=t}}
+document.getElementById('vwb').onclick=()=>show('vw');
+document.getElementById('vw').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)setView(b.dataset.vw)});
+function drawSc(){const W=scv.clientWidth||390,H=scv.clientHeight||600,L=34,R=10,T=14,B=(ptl.offsetHeight||40)+30;
+  const X=y=>L+(y-1945)/(2026-1945)*(W-L-R),Y=w=>T+(1-Math.log(w)/Math.log(300))*(H-T-B);
+  let h='';[1950,1960,1970,1980,1990,2000,2010,2020].forEach(y=>h+=`<line class="ax" x1="${X(y)}" x2="${X(y)}" y1="${T}" y2="${H-B}"/><text x="${X(y)}" y="${H-B+12}" text-anchor="middle">${String(y).slice(2)}年代</text>`);
+  [1,5,15,50,100,200].forEach(w=>h+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}"/><text x="${L-4}" y="${Y(w)+3}" text-anchor="end">${w}W</text>`);
+  const P=N.filter(o=>/^\d{4}/.test(String(o.y))&&o.sp&&o.sp.w).map(o=>({o,x:X(+String(o.y).slice(0,4)),y:Y(o.sp.w)}));
+  // 同じ位置の点は少しずつずらし、ラベルは重ならない所だけに出す
+  const seen={};P.forEach(p=>{const key=Math.round(p.x/8)+'_'+Math.round(p.y/8);const n=seen[key]=(seen[key]||0)+1;if(n>1){const a=n*2.4,r=5+n*2.2;p.x+=Math.cos(a)*r;p.y+=Math.sin(a)*r}});
+  const box=[];const fits=(x,y,w)=>!box.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y-9<b[1]&&y>b[1]-9);
+  P.sort((a,b)=>a.x-b.x).forEach(p=>{const w=p.o.n.length*5.6+2;let lab='';for(const [dx,dy] of [[8,3],[8,-6],[8,12],[-8-w,3]]){const x=p.x+dx,y=p.y+dy;if(x>L&&x+w<W&&fits(x,y,w)){box.push([x,y,w]);lab=`<text x="${x}" y="${y}">${esc(p.o.n)}</text>`;break}}
+    box.push([p.x-6,p.y+6,12]);h+=`<g class="dt" data-n="${esc(p.o.id)}" data-pt="${ptKey(p.o)}"><circle cx="${p.x}" cy="${p.y}" r="6"/>${lab}</g>`});
+  h+=`<text x="${L}" y="${T-3}">年と出力が出典で分かる ${P.length}／${N.length}機種（タップで詳細）</text>`;scv.setAttribute('viewBox',`0 0 ${W} ${H}`);scv.innerHTML=h}
+scv.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g){if(CMP){doCmp(g.dataset.n);return}open(g.dataset.n)}});
+window.addEventListener('resize',()=>{if(VIEW==='sc')drawSc()});
+// ---- 比べる ----
+let CMP=null;
+function startCmp(id){CMP=id;closeAll();cmpb.hidden=false;cmpb.querySelector('span').textContent=`${by[id].n} と比べる相手の駅をタップ`}
+document.getElementById('cmpx').onclick=()=>{CMP=null;cmpb.hidden=true};
+function doCmp(id){const a=by[CMP],b=by[id];CMP=null;cmpb.hidden=true;if(!a||!b||a===b)return;
+  const sa=a.sp||{},sb=b.sp||{};const row=(lab,x,y)=>{const df=x!=null&&y!=null&&String(x)!==String(y);return `<tr><th>${lab}</th><td class="${df?'df':''}">${v(x)}</td><td class="${df?'df':''}">${v(y)}</td></tr>`};
+  const tags=o=>o.tg.length?o.tg.map(t=>TAG[t]).join('、'):null;
+  const link=E.filter(e=>(e[0]===a.id&&e[1]===b.id)||(e[0]===b.id&&e[1]===a.id));const TY={k:'直系',i:'影響',c:'再現',p:'設計者'};
+  const anc=o=>{const s=new Set(),q=[o.id];while(q.length){const c=q.pop();E.filter(e=>e[1]===c).forEach(e=>{if(!s.has(e[0])){s.add(e[0]);q.push(e[0])}})}return s};
+  const ca=anc(a),cb2=anc(b);const com=[...ca].filter(x=>cb2.has(x)).map(x=>by[x]).filter(Boolean).sort((p,q)=>q.r-p.r);
+  document.getElementById('cmpB').innerHTML=`<h2>2機種を比べる</h2><table class="ct"><thead><tr><th></th><td style="color:${LN[a.ln].c}">${esc(a.f)}</td><td style="color:${LN[b.ln].c}">${esc(b.f)}</td></tr></thead><tbody>
+  ${row('メーカー',MKR[a.m].n,MKR[b.m].n)}${row('年',a.y,b.y)}${row('種類',sa.k,sb.k)}${row('系統',tags(a),tags(b))}${row('国',a.jp?'日本':null,b.jp?'日本':null)}</tbody></table>
+  <div class="lbl">2台のつながり</div><p style="margin:4px 0;font-size:13px">${link.length?link.map(e=>`${esc(by[e[0]].n)} → ${esc(by[e[1]].n)}（${TY[e[2]]}）`).join('<br>'):com.length?`直接のつながりはなし。共通の祖先：${com.slice(0,3).map(o=>esc(o.n)).join('、')}`:'出典のあるつながりはまだ見つかっていません'}</p>
+  <div class="row" style="margin-top:10px"><button class="chip" data-go2="${esc(a.id)}">${esc(a.n)}を見る</button><button class="chip" data-go2="${esc(b.id)}">${esc(b.n)}を見る</button></div><p class="na">色付きの値は2台で違うところ。—は出典で確かめられていない値。</p>`;show('cmp')}
+document.getElementById('cmpB').addEventListener('click',e=>{const g=e.target.closest('[data-go2]');if(g)open(g.dataset.go2)});
+
+let mode='spec';
+const sfB=document.getElementById('sfB');
+function renderSheet(){
+  document.getElementById('sfT').textContent=mode==='spec'?'種類・国で絞る':'系統で絞る';
+  if(mode==='spec')sfB.innerHTML=SPEC.map((g,gi)=>`<div class="grp">${g.g}</div><div class="chips">${g.o.map((o,oi)=>{const key=gi+'-'+oi;return `<button class="chip" data-k="${key}" aria-pressed="${SEL.spec.has(key)}">${o[0]}</button>`}).join('')}</div>`).join('');
+  else sfB.innerHTML=`<div class="grp">系統（複数選ぶと、どれかに入る機種）</div><div class="chips">${LN.map(l=>`<button class="chip" data-k="${l.k}" aria-pressed="${SEL.tag.has(l.k)}"><i style="display:inline-block;width:12px;height:4px;border-radius:2px;background:${l.c}"></i>${esc(l.n)}</button>`).join('')}</div>`;
+}
+sfB.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const s=SEL[mode];s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);b.setAttribute('aria-pressed',s.has(b.dataset.k));mark()});
+document.getElementById('sfReset').onclick=()=>{SEL[mode].clear();renderSheet();mark()};
+document.getElementById('bSpec').onclick=()=>{FOC=null;mode='spec';renderSheet();show('sf')};
+document.getElementById('bTag').onclick=()=>{FOC=null;mode='tag';renderSheet();show('sf')};
+q.addEventListener('input',()=>{FOC=null;mark()});
+document.getElementById('clr').onclick=e=>{e.preventDefault();q.value='';FOC=null;SEL.spec.clear();SEL.tag.clear();mark()};
+const norm=s=>s.toLowerCase().normalize('NFKC').replace(/[\s・\-'"’.]/g,'');
+const preds=()=>{const p=[...SEL.spec].map(key=>{const [g,o]=key.split('-').map(Number);return SPEC[g].o[o][1]});if(SEL.tag.size)p.push(a=>a.tg.some(t=>SEL.tag.has(t)));return p};
+function label(set,isSpec){if(!set.size)return '指定なし';const names=[...set].map(key=>isSpec?SPEC[+key.split('-')[0]].o[+key.split('-')[1]][0]:TAG[key]);return names.slice(0,2).join('・')+(names.length>2?` ほか${names.length-2}`:'')}
+function mark(){
+  svg.querySelectorAll('.hid').forEach(x=>x.classList.remove('hid'));
+  const s=norm(q.value);const P2=preds();const full=new Set(),near=new Set();
+  N.forEach(o=>{const ex=(o.ex||[]).flatMap(x=>[x.n,...(x.a||[])]);const hay=norm([o.n,o.f,MKR[o.m].n,o.c,...ex,...(o.vr||[]).map(v=>v.n)].join(' '));if(s&&!hay.includes(s))return;
+    if(!P2.length){full.add(o.id);return}const n=P2.filter(p=>p(o)).length;if(n===P2.length)full.add(o.id);else if(n*2>=P2.length&&n>0)near.add(o.id)});
+  const act=s||P2.length;
+  svg.querySelectorAll('.st').forEach(g=>{const id=g.dataset.id;g.classList.toggle('dim',!!act&&!full.has(id)&&!near.has(id));g.classList.toggle('lit',!!act&&full.has(id));g.classList.toggle('near',!!act&&near.has(id))});
+  svg.querySelectorAll('.xf').forEach(p=>p.classList.remove('hot'));svg.querySelectorAll('.xf').forEach(p=>p.classList.toggle('dim',!!act&&!(full.has(p.dataset.a)&&full.has(p.dataset.b))));
+  svg.querySelectorAll('.ln').forEach(g=>{const l=+g.dataset.l;const any=N.some(o=>o.ln===l&&full.has(o.id));g.classList.toggle('on',!!act&&any);g.querySelector('.trunk')?.classList.toggle('dim',!!act&&!any)});
+  document.getElementById('nSpec').textContent=label(SEL.spec,true);document.getElementById('nTag').textContent=label(SEL.tag,false);
+  document.getElementById('bSpec').classList.toggle('on',SEL.spec.size>0);document.getElementById('bTag').classList.toggle('on',SEL.tag.size>0);
+  res.innerHTML=act?`一致 ${full.size}駅<br>近い ${near.size}`:`全${TOTAL}台<br>${N.length}駅`;
+  if(FOC)applyFocus(FOC);else{relBox.hidden=true;fv.classList.remove('on');svg.style.visibility=''}
+}
+const chipsOf=ids=>ids.length?`<div class="row">${ids.map(i=>`<button class="chip" data-go="${esc(i)}">${esc(by[i].f)}</button>`).join('')}</div>`:'<div class="row na">なし</div>';
+function photo(o){const m=o.img;if(!m)return '';return `<figure class="ph"><img src="${esc(m.u)}" alt="${esc(o.f)}の写真" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${m.nt?esc(m.nt)+'　':''}写真：${esc(m.by)}／${esc(m.lic)}（<a href="${esc(m.d)}" target="_blank" rel="noopener">Wikimedia Commons</a>）</figcaption></figure>`}
+function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font-size:13px"><a href="${esc(o.url)}" target="_blank" rel="noopener">公式サイトを開く</a></div>`:'<div class="row na">公式の投稿は未登録</div>';
+  if(e.yt)return `<div class="emb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.yt)}" title="${esc(o.f)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="na">${esc(e.by||'')} 公式チャンネル${e.nt?'・'+esc(e.nt):''}</div>`;
+  if(e.ig)return `<blockquote class="instagram-media" data-instgrm-permalink="${esc(e.ig)}" style="margin:6px 0;width:100%"></blockquote>`;return ''}
+function loadIG(){if(!cb.querySelector('.instagram-media'))return;if(window.instgrm){instgrm.Embeds.process();return}const sc=document.createElement('script');sc.src='https://www.instagram.com/embed.js';sc.async=true;document.body.appendChild(sc)}
+const v=x=>x==null?'<span class="na">—</span>':esc(x);
+let FOC=null;const relBox=document.getElementById('rel');
+relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){goF(f.dataset.f);return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
+function centerOn(id){const o=by[id];const W=svg.clientWidth,H=svg.clientHeight;tx=W/2-(o.x+40)*k;ty=H*0.6-(o.yy)*k;apply()}
+let SAVED=null,TRAIL=[];function release(){FOC=null;TRAIL=[];mark();if(SAVED){({k,tx,ty}=SAVED);SAVED=null;apply()}}
+let OPENED=0;function goF(id){OPENED=performance.now();const i=TRAIL.indexOf(id);if(i>=0)TRAIL=TRAIL.slice(0,i+1);else TRAIL.push(id);FOC=id;mark()}
+function tapSt(id){if(CMP){doCmp(id);return}if(FOC===id){release();return}if(!FOC){SAVED={k,tx,ty};TRAIL=[]}goF(id)}
+function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e[1]);if(e[1]===id)ids.add(e[0])});const os=[...ids].map(i=>by[i]);
+  const x0=Math.min(...os.map(o=>o.x))-14,x1=Math.max(...os.map(o=>o.x))+BW+34,y0=Math.min(...os.map(o=>o.yy))-8,y1=Math.max(...os.map(o=>o.yy))+BH+8;
+  const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
+  k=Math.max(.3,Math.min(W/(x1-x0),ah/(y1-y0),1.3));tx=(W-(x1-x0)*k)/2-x0*k;ty=top+(ah-(y1-y0)*k)/2-y0*k;apply()}
+const fv=document.getElementById('fv');
+function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現',p:'設計者'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)'};
+  const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
+  const up=UP(id),dn=DN(id);
+  const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
+  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}${(o.vr||[]).length?`・<b style="color:var(--acc)">${o.vr.length}台</b>`:''}　／　中央をタップで解除</div>`;relBox.hidden=false;
+  fv.classList.add('on');svg.style.visibility='hidden';
+  const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';const W=fv.clientWidth,H=fv.clientHeight,top=0,G=6,NX=46,NW=W-NX-10;
+  const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
+  // その先（2世代目）を小さなチップで並べる。exclude は今の中心機種
+  const subs=(x,dir)=>{const L=(dir<0?UP(x):DN(x)).filter(q=>q.id!==id);return L};
+  const subRow=(x0,y0,L,dir)=>{let x=x0+(dir<0?0:0),out=`<text class="sb" x="${x0}" y="${y0+12}">${dir<0?'←':'→'}</text>`;x+=14;let n=0;
+    for(const q of L){const nm=by[q.id].n;const w=tw(nm)+16;if(x+w>NX+NW-8){out+=`<text class="sb" x="${x}" y="${y0+12}">+${L.length-n}</text>`;break}
+      out+=`<g class="sc" data-n="${esc(q.id)}"><rect x="${x}" y="${y0}" width="${w}" height="17" rx="8.5" style="stroke:${TC[q.t]}"/><text x="${x+8}" y="${y0+12.5}">${esc(nm)}</text></g>`;x+=w+4;n++}return out};
+  let y=top+14,h='',rows=[];
+  const node=(yy,a,t,cls,L,dir)=>{const NH=L&&L.length?58:40;const Ln=LN[a.ln];const pw=t?TY[t].length*11+12:0;
+    let g=`<g class="nd ${cls}" data-n="${esc(a.id)}"><rect x="${NX}" y="${yy}" width="${NW}" height="${NH}" rx="10" stroke="${Ln.c}"/>${t?`<g class="pl"><rect x="${NX+8}" y="${yy+11}" width="${pw}" height="18" style="fill:${TC[t]};stroke:none"/><text x="${NX+8+pw/2}" y="${yy+24}" text-anchor="middle">${TY[t]}</text></g>`:''}<text x="${NX+16+pw}" y="${yy+18}">${esc(a.f.length>22?a.f.slice(0,21)+'…':a.f)}</text><text class="s" x="${NX+16+pw}" y="${yy+32}">${esc(MKR[a.m].n)}・${esc(String(a.y))}</text></g>`;
+    if(L&&L.length)g+=subRow(NX+10,yy+38,L,dir);return [g,NH]};
+  const pu=[],pd=[];
+  if(up.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↑ 元になった機種（← はさらにその元）</text>`;up.forEach(u=>{const L=subs(u.id,-1);const [g,nh]=node(y,by[u.id],u.t,'',L,-1);rows.push(g);pu.push([y,nh]);y+=nh+G});y+=14}
+  const yMe=y,MH=48;y+=MH+26;
+  if(dn.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↓ ここから生まれた機種（→ はさらにその先）</text>`;dn.forEach(u=>{const L=subs(u.id,1);const [g,nh]=node(y,by[u.id],u.t,'',L,1);rows.push(g);pd.push([y,nh]);y+=nh+G})}
+  const arc=(ya,yb,t,i)=>{const g=NX-10-i*4;return `<path class="ed ${t}" d="M${NX} ${ya}H${g}V${yb}H${NX}"/>`};
+  up.forEach((u,i)=>h+=arc(pu[i][0]+20,yMe+MH/2-6,u.t,i));dn.forEach((u,i)=>h+=arc(yMe+MH/2+6,pd[i][0]+20,u.t,i));
+  h+=rows.join('');
+  const Lm=LN[o.ln];h+=`<g class="nd me" data-n="${esc(id)}"><rect class="glow" x="${NX-3}" y="${yMe-3}" width="${NW+6}" height="${MH+6}" rx="13"/><rect x="${NX}" y="${yMe}" width="${NW}" height="${MH}" rx="11" stroke="var(--acc)"/><text x="${NX+14}" y="${yMe+21}" style="font-size:15px;font-weight:700;fill:#fff">${esc(o.f.length>24?o.f.slice(0,23)+'…':o.f)}</text><text class="s" x="${NX+14}" y="${yMe+38}" style="fill:#e8d9b0">いま見ている機種・${esc(MKR[o.m].n)}・${esc(String(o.y))}</text></g>`;
+  if(!up.length&&!dn.length)h+=`<text class="hdr" x="${W/2}" y="${yMe+MH+30}" text-anchor="middle">出典のある系譜のつながりはまだありません</text>`;
+  const need=y+10;fv.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,need)}`);fv.setAttribute('preserveAspectRatio','xMidYMin meet');
+  fv.innerHTML=h;res.innerHTML=`関連 ${up.length+dn.length}機種`}
+// タップで図を開いた直後に、同じ指の「クリック」が図に届いて即閉じるのを防ぐ
+fv.addEventListener('click',e=>{if(performance.now()-OPENED<500)return;const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
+function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
+  const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
+  cb.innerHTML=`${photo(o)}${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}</span><h2>${esc(o.f)}</h2><div class="meta">${o.m==='_und'?'':`<button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)} ›</button>・${esc(o.y)}・`}${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>
+  <div class="spec"><div><b>種類</b><span>${v(sp.k)}</span></div><div><b>年</b><span>${v(o.y)}</span></div><div><b>国</b><span>${o.m==='_und'?(o.jpn?'国産 '+o.jpn+'台':v(null)):(o.jp?'日本':v(null))}</span></div></div>
+  <div class="lbl">系統</div><div class="row">${o.tg.map(t=>`<span class="tag">${esc(TAG[t])}</span>`).join('')}</div>
+  ${(o.vr||[]).length?`<div class="lbl">${o.m==='_und'?'この系統で年が分からない機種':'派生・クローン'}（${o.vr.length}）</div><ul class="vrs">${o.vr.map(x=>`<li><b>${esc(x.n)}</b>${x.y&&x.y!=='—'?`<i>${esc(x.y)}</i>`:''}${x.t?`<span>${esc(x.t)}</span>`:''}<small>${x.src.map(k=>SRC[k]?`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`:'').join('・')}</small></li>`).join('')}</ul>`:''}
+  ${o.m==='_und'?'':`<div class="row" style="margin-top:10px"><button class="chip primary" data-cmp="${esc(id)}">ほかの機種と比べる</button></div>`}
+  <div class="lbl">元になった機種</div>${chipsOf(from)}<div class="lbl">ここから生まれた機種</div>${chipsOf(to)}
+  <div class="lbl">出典</div>${srcList(o.src)}`;
+  show('card');card.scrollTop=0;
+  svg.querySelectorAll('.xf').forEach(p=>{const on=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('hot',on);p.classList.toggle('dim',!on)});svg.querySelectorAll('.st').forEach(g=>{g.classList.toggle('lit',g.dataset.id===id);g.classList.toggle('dim',g.dataset.id!==id&&!E.some(e=>(e[0]===id&&e[1]===g.dataset.id)||(e[1]===id&&e[0]===g.dataset.id)));g.classList.remove('near')});
+}
+cb.addEventListener('click',e=>{const cm=e.target.closest('[data-cmp]');if(cm){startCmp(cm.dataset.cmp);return}const b=e.target.closest('[data-go]');if(b){open(b.dataset.go);return}const m=e.target.closest('[data-mk]');if(m){openMaker(m.dataset.mk);return}const z=e.target.closest('[data-zoom]');if(z){hide('card');focusLane(+z.dataset.zoom)}});
+const srcList=keys=>`<ul class="srcs">${keys.map(s=>SRC[s]?`<li><a href="${esc(SRC[s][1])}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></li>`:'').join('')}</ul>`;
+function openMaker(id){const m=MKR[id];if(!m)return;const l=LN[m.ln];card.style.setProperty('--c',l.c);const am=N.filter(o=>o.m===id).sort((a,b)=>a.r-b.r);
+  cb.innerHTML=`<span class="lineb"><i></i>${esc(l.n)}線</span><h2>${esc(m.n)}</h2><div class="meta">${m.c!=='—'?esc(m.c):''}</div>
+  <div class="lbl">このメーカーの機種</div>${chipsOf(am.map(o=>o.id))}
+  <div class="row"><button class="chip primary" data-zoom="${m.ln}">路線図でこの線を見る</button></div>
+`;show('card');card.scrollTop=0}
+function openLane(i){const l=LN[i];card.style.setProperty('--c',l.c);const am=N.filter(o=>o.ln===i).sort((a,b)=>a.r-b.r);
+  cb.innerHTML=`<span class="lineb"><i></i>系統</span><h2>${esc(l.n)}</h2><div class="meta">${esc(l.d)}</div><div class="lbl">この線の駅（${am.length}）</div>${chipsOf(am.map(o=>o.id))}
+  <div class="row"><button class="chip primary" data-zoom="${i}">路線図でこの線を見る</button></div>`;show('card');card.scrollTop=0}
+fetch('pedals.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{N=d.amps;E=d.edges;SRC=d.src;TAG=d.tags;MKR=d.makers;LN=d.lanes;TOTAL=d.total;by=Object.fromEntries(N.map(o=>[o.id,o]));build()}).catch(()=>{svg.outerHTML='<p style="padding:20px">データを読み込めませんでした。</p>'});
+}
+</script>
+</body>
+</html>
