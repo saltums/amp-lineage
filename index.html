@@ -212,12 +212,12 @@ document.getElementById('zf').onclick=fit;
 const sheets=['sf','card','hw'];
 const bd=document.createElement('div');bd.id='bd';document.body.appendChild(bd);
 const syncBd=()=>bd.classList.toggle('on',sheets.some(s=>document.getElementById(s).classList.contains('on')));
-function show(id){sheets.forEach(s=>document.getElementById(s).classList.toggle('on',s===id));syncBd()}
+let SHOWN=0;function show(id){SHOWN=performance.now();sheets.forEach(s=>document.getElementById(s).classList.toggle('on',s===id));syncBd()}
 function hide(id){document.getElementById(id).classList.remove('on');syncBd();mark()}
 function closeAll(){sheets.forEach(s=>document.getElementById(s).classList.remove('on'));syncBd();mark()}
 // ポップアップの外をタップしたら閉じる（下の路線図やボタンには伝えない）
 bd.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
-bd.addEventListener('click',e=>{e.stopPropagation();closeAll()});
+bd.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-SHOWN<500)return;closeAll()});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){document.getElementById(c.dataset.close).classList.remove('on');syncBd();if(c.dataset.close==='card')mark()}});
 document.getElementById('how').onclick=()=>show('hw');
 let mode='spec';
@@ -261,7 +261,7 @@ let FOC=null;const relBox=document.getElementById('rel');
 relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){goF(f.dataset.f);return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
 function centerOn(id){const o=by[id];const W=svg.clientWidth,H=svg.clientHeight;tx=W/2-(o.x+40)*k;ty=H*0.6-(o.yy)*k;apply()}
 let SAVED=null,TRAIL=[];function release(){FOC=null;TRAIL=[];mark();if(SAVED){({k,tx,ty}=SAVED);SAVED=null;apply()}}
-function goF(id){const i=TRAIL.indexOf(id);if(i>=0)TRAIL=TRAIL.slice(0,i+1);else TRAIL.push(id);FOC=id;mark()}
+let OPENED=0;function goF(id){OPENED=performance.now();const i=TRAIL.indexOf(id);if(i>=0)TRAIL=TRAIL.slice(0,i+1);else TRAIL.push(id);FOC=id;mark()}
 function tapSt(id){if(FOC===id){release();return}if(!FOC){SAVED={k,tx,ty};TRAIL=[]}goF(id)}
 function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e[1]);if(e[1]===id)ids.add(e[0])});const os=[...ids].map(i=>by[i]);
   const x0=Math.min(...os.map(o=>o.x))-14,x1=Math.max(...os.map(o=>o.x))+BW+34,y0=Math.min(...os.map(o=>o.yy))-8,y1=Math.max(...os.map(o=>o.yy))+BH+8;
@@ -296,7 +296,8 @@ function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現
   if(!up.length&&!dn.length)h+=`<text class="hdr" x="${W/2}" y="${yMe+MH+30}" text-anchor="middle">出典のある系譜のつながりはまだありません</text>`;
   const need=y+10;fv.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,need)}`);fv.setAttribute('preserveAspectRatio','xMidYMin meet');
   fv.innerHTML=h;res.innerHTML=`関連 ${up.length+dn.length}機種`}
-fv.addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
+// タップで図を開いた直後に、同じ指の「クリック」が図に届いて即閉じるのを防ぐ
+fv.addEventListener('click',e=>{if(performance.now()-OPENED<500)return;const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
 function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
   cb.innerHTML=`${photo(o)}${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
