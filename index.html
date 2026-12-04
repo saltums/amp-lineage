@@ -52,6 +52,8 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 #rel{border-left:4px solid var(--acc)}
 .lit circle{stroke:var(--acc);stroke-width:3;fill:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}.lit text{fill:#fff;font-weight:700;font-size:11px}
 @media (prefers-reduced-motion:reduce){#fv .me .glow{animation:none;opacity:.7}}
+.ph{margin:0 0 10px}.ph img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;background:#000}.ph figcaption{font-size:10.5px;color:var(--mute);margin-top:4px;line-height:1.4}.ph a{color:var(--mute)}
+#rel .th{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
 .hid,.xf.inl{display:none}.xf.inl.hot{display:inline}
 .dim{opacity:.12}
 .lit circle{stroke:var(--acc);stroke-width:3}.lit text{fill:#fff;font-weight:700}
@@ -127,6 +129,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <section class="sheet" id="hw" aria-label="データの決め方"><button class="x" data-close="hw" aria-label="閉じる">✕</button><h2>データの決め方</h2>
 <p style="margin:0 0 8px;font-size:13.5px">各機種には「仕様」と「音の言葉」の2種類のデータがあります。どちらも出典がある項目だけを付け、分からない項目は「—」にして絞り込みの対象から外しています。</p>
 <table>
+<tr><td>写真</td><td>Wikimedia Commonsにある、自由に使えるライセンスの写真だけを載せています。撮影者とライセンスは写真の下に表示。復刻版や別の年式の写真はその旨を書いています。</td></tr>
 <tr><td>路線</td><td>太い色の線は「同じメーカー」を表し、系譜ではありません。大手は単独の路線、小さいメーカーは国ごとにまとめた列に置き、同じメーカーの機種どうしだけを結んでいます。系譜は細い灰色の線（直系＝同じメーカー内の改良、影響、再現、設計者の移動）で示します。路線名をタップするとメーカーの説明が開きます。</td></tr>
 <tr><td>仕様</td><td>出力管・出力（W）・整流・チャンネル数・スピーカー・種類。メーカーや雑誌、販売店の仕様表から。</td></tr>
 <tr><td>音の言葉</td><td>雑誌・メーカー・百科事典で実際に使われている言葉をタグにしたもの（例：「ヘッドルームが広い」「早く歪む」）。Tweed期は早く歪み圧縮感が強く、ブラックフェイス期はヘッドルームが最も広い、などの時代傾向はTape Opの解説に基づきます。</td></tr>
@@ -188,14 +191,17 @@ function focusLane(l){const W=svg.clientWidth;const span=(LN[l].t+1)*LW;k=Math.m
 let lastW=0;function home(){if(!WW)return;const W=svg.clientWidth;k=Math.max(Math.min(W/WW,1),0.62);tx=W/WW<0.62?4:(W-WW*k)/2;ty=4;apply()}
 const ro=new ResizeObserver(()=>{const W=svg.clientWidth;if(W!==lastW){lastW=W;home()}});ro.observe(svg);
 const P=new Map();let mv=0,last=null;
-svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;last=null});
+svg.addEventListener('pointerdown',e=>{if(e.isPrimary)P.clear();try{svg.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;last=null});
 svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];mv+=Math.abs(dx)+Math.abs(dy);
   if(P.size===1){P.set(e.pointerId,[e.clientX,e.clientY]);tx+=dx;ty+=dy;apply();return}
   const r=svg.getBoundingClientRect();const o=[...P.values()].slice(0,2).map(q=>[q[0],q[1]]);P.set(e.pointerId,[e.clientX,e.clientY]);const n=[...P.values()].slice(0,2);
   const mid=v=>[(v[0][0]+v[1][0])/2-r.left,(v[0][1]+v[1][1])/2-r.top],dist=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
   const m0=mid(o),m1=mid(n);const nk=Math.min(6,Math.max(.3,k*dist(n)/dist(o)));const wx=(m0[0]-tx)/k,wy=(m0[1]-ty)/k;k=nk;tx=m1[0]-wx*k;ty=m1[1]-wy*k;apply()});
-svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)tapSt(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l);else if(FOC)release()}P.delete(e.pointerId);if(P.size<2)last=null});
+svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<14){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st')||nearSt(e.clientX,e.clientY);if(t)tapSt(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l);else if(FOC)release()}P.delete(e.pointerId);if(P.size<2)last=null});
 svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);last=null});
+window.addEventListener('pointerup',e=>{if(e.target!==svg&&!svg.contains(e.target))P.delete(e.pointerId)});
+// 指で押しやすいよう、駅の外を押しても半径24px以内で一番近い駅を選ぶ
+function nearSt(cx,cy){const r=svg.getBoundingClientRect();let best=null,bd=24*24;N.forEach(o=>{if(svg.querySelector(`.st[data-id="${o.id}"]`)?.classList.contains('hid'))return;const x=r.left+tx+(o.x+10)*k,y=r.top+ty+(o.yy+BH/2)*k;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=o.id}});return best?svg.querySelector(`.st[data-id="${best}"]`):null}
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 svg.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapSt(t.dataset.id)}});
 const mid=()=>[svg.clientWidth/2,svg.clientHeight/2];
@@ -245,6 +251,7 @@ function mark(){
   if(FOC)applyFocus(FOC);else{relBox.hidden=true;fv.classList.remove('on');svg.style.visibility=''}
 }
 const chipsOf=ids=>ids.length?`<div class="row">${ids.map(i=>`<button class="chip" data-go="${esc(i)}">${esc(by[i].f)}</button>`).join('')}</div>`:'<div class="row na">なし</div>';
+function photo(o){const m=o.img;if(!m)return '';return `<figure class="ph"><img src="${esc(m.u)}" alt="${esc(o.f)}の写真" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${m.nt?esc(m.nt)+'　':''}写真：${esc(m.by)}／${esc(m.lic)}（<a href="${esc(m.d)}" target="_blank" rel="noopener">Wikimedia Commons</a>）</figcaption></figure>`}
 function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font-size:13px"><a href="${esc(o.url)}" target="_blank" rel="noopener">公式サイトを開く</a></div>`:'<div class="row na">公式の投稿は未登録</div>';
   if(e.yt)return `<div class="emb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.yt)}" title="${esc(o.f)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="na">${esc(e.by||'')} 公式チャンネル${e.nt?'・'+esc(e.nt):''}</div>`;
   if(e.ig)return `<blockquote class="instagram-media" data-instgrm-permalink="${esc(e.ig)}" style="margin:6px 0;width:100%"></blockquote>`;return ''}
@@ -265,7 +272,7 @@ function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現
   const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
   const up=UP(id),dn=DN(id);
   const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
-  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd"><b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　中央をタップで解除</div>`;relBox.hidden=false;
+  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　中央をタップで解除</div>`;relBox.hidden=false;
   fv.classList.add('on');svg.style.visibility='hidden';
   const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';const W=fv.clientWidth,H=fv.clientHeight,top=0,G=6,NX=46,NW=W-NX-10;
   const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
@@ -292,7 +299,7 @@ function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現
 fv.addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
 function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
-  cb.innerHTML=`${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
+  cb.innerHTML=`${photo(o)}${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
   <div class="spec"><div><b>種類</b><span>${v(sp.k)}</span></div><div><b>出力管</b><span>${v(sp.pt)}</span></div><div><b>出力</b><span>${sp.w==null?v(null):esc(sp.w)+'W'}</span></div><div><b>整流</b><span>${v(sp.rc)}</span></div><div><b>ch</b><span>${v(sp.ch)}</span></div><div><b>スピーカー</b><span>${v(sp.spk)}</span></div></div>
   <div class="lbl">音の言葉</div><div class="row">${o.tg.length?o.tg.map(t=>`<span class="tag">${esc(TAG[t])}</span>`).join(''):'<span class="na">出典で言葉にされた特徴はまだ未登録</span>'}</div>
   <p class="why">根拠：${esc(o.why||'')}</p>
