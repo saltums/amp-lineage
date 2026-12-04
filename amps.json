@@ -271,6 +271,94 @@
 "EBZB": [
 "Equipboard: Zinky Blue Velvet 25W",
 "https://equipboard.com/items/zinky-blue-velvet-25w-1x12-combo-amp"
+],
+"WAC30": [
+"Wikipedia: Vox AC30",
+"https://en.wikipedia.com/wiki/AC30"
+],
+"WVOX": [
+"Wikipedia: Vox (company)",
+"https://www.Wikipedia.org/wiki/Vox_AC15"
+],
+"RVOX": [
+"Reverb: A Brief History of Vox",
+"https://reverb.com/news/a-brief-history-of-vox-how-the-british-instrument-company-helped-define-the-sound-of-the-british-invasion-and-beyond"
+],
+"GCDD": [
+"Guitar.com: Dick Denney",
+"https://guitar.com/guides/essential-guide/dick-denney/"
+],
+"GWAC30": [
+"Guitar World: AC30 はなぜいい音なのか",
+"https://www.guitarworld.com/features/what-makes-a-vox-ac30-sound-so-good"
+],
+"WMATCH": [
+"Wikipedia: Matchless Amplifiers",
+"https://en.wikipedia.org/wiki/Matchless_Amplifiers"
+],
+"VGMATCH": [
+"Vintage Guitar: Matchless DC-30",
+"https://vintageguitar.com/21904/matchless-dc-30"
+],
+"FBMATCH": [
+"Fat Bottom Guitars: The Story of Matchless",
+"https://fatbottomguitars.co.uk/blogs/news/the-story-of-matchless-guitar-amplifiers"
+],
+"GWSAMP": [
+"Guitar World: Mark Sampson インタビュー（Bad Cat・Matchless）",
+"https://www.guitarworld.com/gear/amps/bad-cat-mark-sampson-john-thompson-era-30-interview"
+],
+"WDRZ": [
+"Wikipedia: Dr. Z Amplification",
+"https://en.wikipedia.org/wiki/Dr._Z_Amplification"
+],
+"EBDRZ": [
+"Equipboard: Dr. Z",
+"https://equipboard.com/brands/dr-z"
+],
+"GWDRZ": [
+"Guitar World: Mike Zaite（Dr. Z）",
+"https://www.guitarworld.com/gear/amps/mike-zaite-dr-z-amplification"
+],
+"PGD13": [
+"Premier Guitar: Two-Rock が Divided by 13 を取得",
+"https://www.premierguitar.com/news/two-rock-divided-by-thirteen?rebelltitem=4"
+],
+"RD13": [
+"Reverb: Divided by 13 FTR 37（メーカー説明）",
+"https://reverb.com/item/87160220-divided-by-13-ftr-37-black-bronco-ivory-v-head-w-matching-2x12-cab"
+],
+"PGD13N": [
+"Premier Guitar: FTR 37 デモ（NAMM 2024）",
+"https://www.premierguitar.com/videos/namm/divided-by-13-amplification-ftr-37"
+],
+"RBD13": [
+"Reverb: Divided by 13 ブランド",
+"https://reverb.com/brand/divided-by-13?_aid=tank"
+],
+"MRD13": [
+"MusicRadar: Divided by 13 EDT 13/29",
+"https://www.musicradar.com/news/guitars/divided-by-13-edt-13-29-combo-amp-134010"
+],
+"EBD13": [
+"Equipboard: Divided by 13",
+"https://equipboard.com/brands/divided-by-13"
+],
+"WTW": [
+"Wikipedia: Trainwreck Circuits",
+"https://en.wikipedia.org/wiki/Trainwreck_Circuits"
+],
+"RTW": [
+"Reverb: Trainwreck と Ken Fischer の歴史",
+"https://applink.reverb.com/news/trainwreck-amps-a-history-of-ken-fischers-mythic-circuitry"
+],
+"VXTW": [
+"Vertex Effects: Anatomy of a Trainwreck",
+"https://vertexeffects.com/blog/trainwreck-anatomy"
+],
+"RTWL": [
+"Reverb: Trainwreck 系プリアンプ（使用者の記載）",
+"https://reverb.com/item/84422235-liverpool-express-trainwreck-preamp"
 ]
 },
 "amps": [
@@ -1051,7 +1139,7 @@ null
 "f": "Kendrick 2410",
 "mk": "bo",
 "y": "1989",
-"ln": 5,
+"ln": 6,
 "r": 5,
 "c": "5F6-A再現・40W・4×10",
 "t": "Gerald Weberが始めた、手配線でヴィンテージを作り直すブティックアンプの先駆け。2410はBassman回路がベース。",
@@ -1076,7 +1164,7 @@ null
 "f": "Victoria Amplifier Co.",
 "mk": "bo",
 "y": "1993–94",
-"ln": 5,
+"ln": 6,
 "r": 6,
 "c": "Tweed期の再現",
 "t": "シカゴのブルース奏者だったMark Baierが、50年代ツイードの音と作りを再現するために始めた工房。",
@@ -1100,7 +1188,7 @@ null
 "f": "Tone King Imperial",
 "mk": "bo",
 "y": "1993",
-"ln": 5,
+"ln": 6,
 "r": 6,
 "c": "Tweed／Blackfaceの2ch・20W",
 "t": "ヴィンテージFenderを研究したMark Bartelが始めた工房。代表作Imperialはブラックフェイスとツイードの2つの声を持つ。",
@@ -1132,7 +1220,7 @@ null,
 "f": "Zinky Blue Velvet",
 "mk": "bo",
 "y": "1999",
-"ln": 5,
+"ln": 6,
 "r": 7,
 "c": "Vibro-King設計者の工房・25W",
 "t": "Vibro-Kingを設計したBruce Zinkyが立ち上げた工房。青いベルベット張りのBlue Velvetが代表作で、2004年からはSuproブランドも手がける。",
@@ -1156,7 +1244,7 @@ null,
 "f": "Carr Rambler",
 "mk": "bo",
 "y": "1998〜",
-"ln": 5,
+"ln": 6,
 "r": 7,
 "c": "28W・1×12",
 "t": "Steve Carrの初期からの看板機。クリーンの余裕が大きく、ペダルの土台として人気。",
@@ -1181,7 +1269,7 @@ null,
 "f": "Swart Space Tone ST-6V6se",
 "mk": "bo",
 "y": "—",
-"ln": 5,
+"ln": 6,
 "r": 7,
 "c": "5W・シングルエンド",
 "t": "50年代のシングルエンド機に着想を得た小型機。小さな音量で気持ちよく歪む。",
@@ -1213,7 +1301,7 @@ null,
 "f": "Headstrong Lil' King Reverb",
 "mk": "bo",
 "y": "2004",
-"ln": 5,
+"ln": 6,
 "r": 8,
 "c": "1964 Princeton Reverb の再現・12W",
 "t": "1964年のPrinceton Reverbを初めて商品として再現したアンプ。",
@@ -1236,6 +1324,285 @@ null,
 "src": [
 "RHS",
 "RHS2"
+]
+},
+{
+"id": "ac15",
+"n": "AC15",
+"f": "Vox AC15（AC1/15）",
+"mk": "vx",
+"y": "1958",
+"ln": 5,
+"r": 1,
+"c": "EL84×2・15W・1×12",
+"t": "Dick DenneyがJMIで作った最初のVoxアンプ。EL84、カソードバイアス、負帰還なしがVoxの音の要とされる。",
+"s": [
+null,
+null,
+null,
+null,
+1
+],
+"why": "音の性格を段階で比べた出典がないため、出力（15W）のみ評価。",
+"ex": [
+{
+"n": "The Shadows",
+"a": [
+"シャドウズ",
+"Hank Marvin",
+"ハンク・マーヴィン"
+]
+}
+],
+"src": [
+"WVOX",
+"GCDD",
+"RVOX"
+],
+"url": "https://voxamps.com/"
+},
+{
+"id": "ac30",
+"n": "AC30 TB",
+"f": "Vox AC30（Top Boost）",
+"mk": "vx",
+"y": "1959–61",
+"ln": 5,
+"r": 2,
+"c": "EL84×4・30W・2×12",
+"t": "AC15を倍にした30W機。1961年に追加のゲイン段と高低のトーンを足したTop Boostが生まれ、ブリティッシュ・インヴェイジョンの音になった。",
+"s": [
+null,
+null,
+null,
+null,
+2
+],
+"why": "音量を上げるほど低域が埋まっていく（Guitar World）など段階比較の出典がないため、出力（30W）のみ評価。",
+"ex": [
+{
+"n": "The Beatles",
+"a": [
+"ビートルズ",
+"George Harrison",
+"ジョージ・ハリスン"
+]
+},
+{
+"n": "Brian May",
+"a": [
+"ブライアン・メイ"
+]
+},
+{
+"n": "Noel Gallagher",
+"a": [
+"ノエル・ギャラガー"
+]
+}
+],
+"src": [
+"WAC30",
+"RVOX",
+"GWAC30"
+],
+"url": "https://voxamps.com/"
+},
+{
+"id": "mat",
+"n": "Matchless",
+"f": "Matchless DC-30",
+"mk": "vx",
+"y": "1989",
+"ln": 5,
+"r": 5,
+"c": "EL84×4・30W・2×12",
+"t": "「壊れないAC30を作る」から始まったMatchlessの看板機。2つめのチャンネルはAC15由来のEF86で、Top Boostとは別の味。",
+"s": [
+null,
+null,
+null,
+null,
+2
+],
+"why": "30W・2×12（Vintage Guitar）。段階比較の出典がないため他は未評価。",
+"ex": [
+{
+"n": "Billy Gibbons",
+"a": [
+"ビリー・ギボンズ"
+]
+},
+{
+"n": "Brian May",
+"a": [
+"ブライアン・メイ"
+]
+}
+],
+"src": [
+"WMATCH",
+"VGMATCH",
+"FBMATCH"
+]
+},
+{
+"id": "drz",
+"n": "Dr. Z Maz 18",
+"f": "Dr. Z MAZ 18",
+"mk": "vx",
+"y": "1988（創業）",
+"ln": 5,
+"r": 5,
+"c": "18W・EL84系",
+"t": "クリーブランドのMike Zaiteが1988年に始めた工房。MAZ 18はVoxの流れを汲み、調整しだいでVox・Fender・Marshall風を出せると本人が語る。Trainwreck系のZ Wreckもある。",
+"s": [
+null,
+null,
+null,
+null,
+2
+],
+"why": "18W（Dr. Z）。段階比較の出典がないため他は未評価。",
+"ex": [
+{
+"n": "Joe Walsh",
+"a": [
+"ジョー・ウォルシュ"
+]
+},
+{
+"n": "Brad Paisley",
+"a": [
+"ブラッド・ペイズリー"
+]
+}
+],
+"src": [
+"WDRZ",
+"EBDRZ",
+"GWDRZ"
+]
+},
+{
+"id": "bcat",
+"n": "Bad Cat",
+"f": "Bad Cat",
+"mk": "vx",
+"y": "—",
+"ln": 5,
+"r": 7,
+"c": "Mark Sampson設計",
+"t": "Matchlessの共同創業者Mark Sampsonが設計を担ったブランド。Sampsonは2025年に亡くなった。",
+"s": [
+null,
+null,
+null,
+null,
+null
+],
+"why": "ブランドとして掲載。機種ごとの評価は今後。",
+"src": [
+"GWSAMP"
+]
+},
+{
+"id": "d13",
+"n": "Div/13 FTR37",
+"f": "Divided by 13 FTR 37",
+"mk": "bo",
+"y": "1990年代後半",
+"ln": 6,
+"r": 6,
+"c": "6V6×4・37W・2ch",
+"t": "Fenderの工場の近くで育ったFred Taccone の工房。60〜70年代の米英の名機を手本にした看板機で、1chは大きく澄んだFender系。2024年からTwo-Rockの傘下。",
+"s": [
+3,
+3,
+null,
+null,
+2
+],
+"why": "太いクリーンと粒の粗いオーバードライブの2ch（メーカー説明）、37W（同）。",
+"ex": [
+{
+"n": "Billy Gibbons",
+"a": [
+"ビリー・ギボンズ"
+]
+},
+{
+"n": "Ronnie Wood",
+"a": [
+"ロン・ウッド"
+]
+},
+{
+"n": "The Edge",
+"a": [
+"エッジ",
+"U2"
+]
+},
+{
+"n": "Dave Grohl",
+"a": [
+"デイヴ・グロール"
+]
+},
+{
+"n": "Tom Petty",
+"a": [
+"トム・ペティ"
+]
+}
+],
+"src": [
+"RD13",
+"PGD13",
+"PGD13N",
+"RBD13",
+"MRD13",
+"EBD13"
+]
+},
+{
+"id": "tw",
+"n": "Trainwreck",
+"f": "Trainwreck Express",
+"mk": "bo",
+"y": "1984–85",
+"ln": 3,
+"r": 5,
+"c": "Marshall改造から・EL34",
+"t": "Ken FischerがMarshall 1959 Super Leadの改造依頼から生んだ手作りのヘッド。本人が作ったのは100台未満とされる。",
+"s": [
+null,
+3,
+null,
+3,
+null
+],
+"why": "Plexiのプリアンプを高ゲイン化したのが出発点（Reverb）。音量を整える圧縮感が特徴（Vertex）。",
+"ex": [
+{
+"n": "Brad Paisley",
+"a": [
+"ブラッド・ペイズリー"
+]
+},
+{
+"n": "Mark Knopfler",
+"a": [
+"マーク・ノップラー"
+]
+}
+],
+"src": [
+"WTW",
+"RTW",
+"VXTW",
+"RTWL"
 ]
 }
 ],
@@ -1413,6 +1780,41 @@ null,
 [
 "brown",
 "ods",
+"i"
+],
+[
+"ac15",
+"ac30",
+"k"
+],
+[
+"ac30",
+"mat",
+"c"
+],
+[
+"mat",
+"bcat",
+"p"
+],
+[
+"ac30",
+"drz",
+"i"
+],
+[
+"twin",
+"d13",
+"i"
+],
+[
+"ac30",
+"d13",
+"i"
+],
+[
+"jtm",
+"tw",
 "i"
 ]
 ]
