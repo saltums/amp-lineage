@@ -87,7 +87,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 </header>
 <main id="stage">
   <svg id="g" role="img" aria-label="アンプの系譜図"></svg>
-  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>系統（路線）</span><span><i></i>直系</span><span><i style="border-top-style:dashed"></i>影響</span><span><i style="border-top-style:dotted"></i>再現</span><span><i style="border-top:2px solid var(--acc)"></i>設計者</span></div>
+  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じメーカー</span><span><i></i>直系</span><span><i style="border-top-style:dashed"></i>影響</span><span><i style="border-top-style:dotted"></i>再現</span><span><i style="border-top:2px solid var(--acc)"></i>設計者</span></div>
   <div class="zb"><button id="zo" aria-label="縮小">−</button><button id="zf" aria-label="全体">⤢</button><button id="zi" aria-label="拡大">＋</button></div>
 </main>
 <footer>
@@ -104,7 +104,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <section class="sheet" id="hw" aria-label="データの決め方"><button class="x" data-close="hw" aria-label="閉じる">✕</button><h2>データの決め方</h2>
 <p style="margin:0 0 8px;font-size:13.5px">各機種には「仕様」と「音の言葉」の2種類のデータがあります。どちらも出典がある項目だけを付け、分からない項目は「—」にして絞り込みの対象から外しています。</p>
 <table>
-<tr><td>路線</td><td>1本の線が1つのメーカー。大手は単独の路線、小さいメーカーは国ごとにまとめた路線にしています。路線名をタップするとメーカーの説明が開きます。</td></tr>
+<tr><td>路線</td><td>太い色の線は「同じメーカー」を表し、系譜ではありません。大手は単独の路線、小さいメーカーは国ごとにまとめた列に置き、同じメーカーの機種どうしだけを結んでいます。系譜は細い灰色の線（直系＝同じメーカー内の改良、影響、再現、設計者の移動）で示します。路線名をタップするとメーカーの説明が開きます。</td></tr>
 <tr><td>仕様</td><td>出力管・出力（W）・整流・チャンネル数・スピーカー・種類。メーカーや雑誌、販売店の仕様表から。</td></tr>
 <tr><td>音の言葉</td><td>雑誌・メーカー・百科事典で実際に使われている言葉をタグにしたもの（例：「ヘッドルームが広い」「早く歪む」）。Tweed期は早く歪み圧縮感が強く、ブラックフェイス期はヘッドルームが最も広い、などの時代傾向はTape Opの解説に基づきます。</td></tr>
 <tr><td>一致／近い</td><td>選んだ条件をすべて満たすと「一致」、半分以上満たすと「近い」として点線で示します。</td></tr>
@@ -119,7 +119,7 @@ const svg=document.getElementById('g'),q=document.getElementById('q'),res=docume
 const cb=document.getElementById('cb'),card=document.getElementById('card');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let N=[],E=[],SRC={},TAG={},by={},WW=0,WH=0,k=1,tx=0,ty=0,LX0=[];
-const LX=40,LW=76,TOP=34,BW=70,BH=22,GAP=2;
+const LX=40,LW=76,TOP=34,BW=70,BH=22,GAP=2,BAND=18;
 // 仕様フィルタの定義
 const SPEC=[
  {g:'種類',o:[['真空管',a=>a.sp.k==='真空管'],['ソリッド',a=>a.sp.k==='ソリッド'],['ハイブリッド',a=>a.sp.k==='ハイブリッド'],['デジタル',a=>a.sp.k==='デジタル']]},
@@ -136,20 +136,23 @@ function layout(){
   const cells={};N.forEach(o=>{const key=o.ln+'-'+o.r;(cells[key]=cells[key]||[]).push(o)});
   // 各セルで駅をトラックに振り分け（Fenderは指定トラック、他は順番に）
   const stack={};Object.entries(cells).forEach(([key,c])=>{const T=LN[c[0].ln].t;const cols=Array.from({length:T},()=>[]);c.forEach((o,i)=>{const t=o.tr!=null?o.tr:i%T;cols[t].push(o);o._t=t});cols.forEach(col=>col.forEach((o,i)=>{o._i=i;o._n=col.length}));stack[key]=Math.max(...cols.map(c=>c.length))});
-  const rh=ERAS.map((_,r)=>{let m=1;Object.entries(stack).forEach(([key,n])=>{if(+key.split('-')[1]===r)m=Math.max(m,n)});return Math.max(52,m*(BH+GAP)+14)});
+  const rh=ERAS.map((_,r)=>{let m=1;Object.entries(stack).forEach(([key,n])=>{if(+key.split('-')[1]===r)m=Math.max(m,n)});return Math.max(52,m*(BH+GAP)+14)+BAND});
   const ry=[];let y=TOP;rh.forEach((h,i)=>{ry[i]=y;y+=h});
-  N.forEach(o=>{const tot=o._n*(BH+GAP)-GAP;o.x=LXS[o.ln]+o._t*LW+2;o.yy=ry[o.r]+(rh[o.r]-tot)/2+o._i*(BH+GAP)});
+  N.forEach(o=>{const tot=o._n*(BH+GAP)-GAP;o.x=LXS[o.ln]+o._t*LW+2;o.yy=ry[o.r]+BAND+(rh[o.r]-BAND-tot)/2+o._i*(BH+GAP)});
   WW=x+4;WH=y+8;return {rh,ry};
 }
 function build(){
   const {rh,ry}=layout();let h='<g id="w">';
-  ERAS.forEach((e,i)=>{h+=`<rect x="0" y="${ry[i]}" width="${WW}" height="${rh[i]}" fill="${i%2?'transparent':'rgba(255,255,255,.025)'}"/><text class="era" x="6" y="${ry[i]+14}">${e}</text>`});
+  ERAS.forEach((e,i)=>{h+=`<rect x="0" y="${ry[i]}" width="${WW}" height="${rh[i]}" fill="${i%2?'transparent':'rgba(255,255,255,.025)'}"/><text class="era" x="6" y="${ry[i]+30}">${e}</text>`});
   const sx=o=>o.x+10,sy=o=>o.yy+BH/2;
   LN.forEach((l,i)=>{const st=N.filter(o=>o.ln===i);const x0=LXS[i]+12;h+=`<g class="ln" data-l="${i}">`;if(i)h+=`<line x1="${LXS[i]-2}" y1="8" x2="${LXS[i]-2}" y2="${WH}" stroke="rgba(255,255,255,.05)"/>`;
-    for(let t=0;t<l.t;t++){const ss=st.filter(o=>o._t===t);if(!ss.length)continue;const ys=ss.map(sy),xx=sx(ss[0]);h+=`<path class="trunk${t?' spur':''}" d="M${xx} ${Math.min(...ys)-6}V${Math.max(...ys)+6}" stroke="${l.c}"/>`}
+    if(l.m.length===1){for(let t=0;t<l.t;t++){const ss=st.filter(o=>o._t===t);if(!ss.length)continue;const ys=ss.map(sy),xx=sx(ss[0]);h+=`<path class="trunk${t?' spur':''}" d="M${xx} ${Math.min(...ys)-6}V${Math.max(...ys)+6}" stroke="${l.c}"/>`}}
+    else{l.m.forEach(mid=>{const ss=st.filter(o=>o.m===mid).sort((a,b)=>a.yy-b.yy);if(ss.length<2)return;h+=`<path class="trunk spur" d="M${ss.map(o=>sx(o)+' '+sy(o)).join('L')}" stroke="${l.c}"/>`})}
     h+=`<text class="lane" data-l="${i}" x="${LXS[i]+4}" y="22" fill="${l.c}">${esc(l.n)} ›</text></g>`});
-  E.forEach(([a,b,t])=>{const A=by[a],B=by[b];if(A.ln===B.ln&&t==='k')return;const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);const dx=Math.abs(x2-x1);let d;
-    if(y2-y1>=dx){const yb=y2-dx;d=`M${x1} ${y1}V${yb}L${x2} ${y2}`}else if(y2>y1){const t2=y2-y1;d=`M${x1} ${y1}L${x1+(x2>x1?t2:-t2)} ${y2}H${x2}`}else{d=`M${x1} ${y1}H${x2}V${y2}`}
+  const slot={};E.forEach(([a,b,t])=>{const A=by[a],B=by[b];if(A.ln===B.ln&&t==='k')return;const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);
+    // 駅の円を通らないよう、縦は各駅の左の通路（x-8）、横は年代の境目（駅のない帯）を通す
+    const ca=x1-8,cb=x2-8,br=A.r===B.r?A.r:Math.max(A.r,B.r);slot[br]=(slot[br]||0)+1;const yh=ry[br]+3+((slot[br]-1)%5)*3;
+    const d=Math.abs(cb-ca)<1?`M${x1} ${y1}H${ca}V${y2}H${x2}`:`M${x1} ${y1}H${ca}V${yh}H${cb}V${y2}H${x2}`;
     h+=`<path class="xf ${t}" data-a="${a}" data-b="${b}" d="${d}"/>`});
   N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
   svg.innerHTML=h+'</g>';home();mark();
