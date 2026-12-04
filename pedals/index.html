@@ -165,7 +165,7 @@ body.tc .lg{display:none}body.tc:not(.vsc) #ptl{top:8px;bottom:auto}
 <table>
 <tr><td>路線</td><td>色の線は「系統」です（TS系、Big Muff系など）。出典で「〇〇が元」「〇〇のクローン」と書かれているものだけを、その系統に入れています。2つの系統にまたがる機種は、最初の系統の線に置き、もう一方は「系統で絞る」で見つかります。</td></tr>
 <tr><td>つながり</td><td>細い線は、直系（同じメーカー内の改良）、影響（別メーカーが元にした）、再現（クローン・復刻）です。出典に書かれた関係だけを結んでいます。</td></tr>
-<tr><td>年不明</td><td>登場年を出典で確かめられなかった機種は、各路線のいちばん下の「年不明」駅にまとめています。個人や小さな工房のペダルの多くはここに入ります。駅を開くと1台ずつ出典つきで並びます。</td></tr>
+<tr><td>年不明</td><td>登場年を出典で確かめられなかった機種は、路線図の駅にはせず、元ネタの駅のカードに「クローン・派生」としてまとめています（例：Fuzz Face のクローンは Arbiter FF の駅）。元ネタが決まらないものは、その系統でいちばん古い駅に「同じ系統」として入れています。系統も年も決まらない機種だけが「系統外」駅に残ります。検索すれば、どの駅に入っているか光ります。</td></tr>
 <tr><td>出典の性質</td><td>Wikipedia・ギター誌・メーカー公式のほか、クローン一覧には Effects Database（機材データベース）や GuitarPedalX の特集を使っています。Effects Database の「関連機種」は関係の種類までは書いていないため、系統の仲間という程度の意味です。</td></tr>
 <tr><td>年の食い違い</td><td>資料によって年が違うものは本文にその旨を書いています（例：DS-2、DOD 250）。</td></tr>
 <tr><td>一致／近い</td><td>選んだ条件をすべて満たすと「一致」、半分以上満たすと「近い」として点線で示します。</td></tr>
@@ -357,7 +357,7 @@ function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現
   const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
   const up=UP(id),dn=DN(id);
   const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
-  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}${(o.vr||[]).length?`・<b style="color:var(--acc)">${o.vr.length}台</b>`:''}　／　中央をタップで解除</div>`;relBox.hidden=false;
+  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}${(o.vr||[]).length?`・<b style="color:var(--acc)">派生${o.vr.length}台</b>`:''}　／　中央をタップで解除</div>`;relBox.hidden=false;
   fv.classList.add('on');svg.style.visibility='hidden';
   const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';const W=fv.clientWidth,H=fv.clientHeight,top=0,G=6,NX=46,NW=W-NX-10;
   const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
@@ -388,7 +388,8 @@ function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c
   cb.innerHTML=`${photo(o)}${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}</span><h2>${esc(o.f)}</h2><div class="meta">${o.m==='_und'?'':`<button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)} ›</button>・${esc(o.y)}・`}${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>
   <div class="spec"><div><b>種類</b><span>${v(sp.k)}</span></div><div><b>年</b><span>${v(o.y)}</span></div><div><b>国</b><span>${o.m==='_und'?(o.jpn?'国産 '+o.jpn+'台':v(null)):(o.jp?'日本':v(null))}</span></div></div>
   <div class="lbl">系統</div><div class="row">${o.tg.map(t=>`<span class="tag">${esc(TAG[t])}</span>`).join('')}</div>
-  ${(o.vr||[]).length?`<div class="lbl">${o.m==='_und'?'この系統で年が分からない機種':'派生・クローン'}（${o.vr.length}）</div><ul class="vrs">${o.vr.map(x=>`<li><b>${esc(x.n)}</b>${x.y&&x.y!=='—'?`<i>${esc(x.y)}</i>`:''}${x.t?`<span>${esc(x.t)}</span>`:''}<small>${x.src.map(k=>SRC[k]?`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`:'').join('・')}</small></li>`).join('')}</ul>`:''}
+  ${(()=>{const li=x=>`<li><b>${esc(x.n)}</b>${x.y&&x.y!=='—'?`<i>${esc(x.y)}</i>`:''}${x.t?`<span>${esc(x.t)}</span>`:''}<small>${x.src.map(k=>SRC[k]?`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`:'').join('・')}</small></li>`;const V=o.vr||[];const C=V.filter(x=>x.rel==='clone'),K=V.filter(x=>x.rel!=='clone');
+    return (C.length?`<div class="lbl">この機種のクローン・派生（${C.length}・年不明）</div><ul class="vrs">${C.map(li).join('')}</ul>`:'')+(K.length?`<div class="lbl">${o.m==='_und'?'系統外の機種':'同じ系統の機種（'+K.length+'・年不明）'}</div><ul class="vrs">${K.map(li).join('')}</ul>`:'')})()}
   ${o.m==='_und'?'':`<div class="row" style="margin-top:10px"><button class="chip primary" data-cmp="${esc(id)}">ほかの機種と比べる</button></div>`}
   <div class="lbl">元になった機種</div>${chipsOf(from)}<div class="lbl">ここから生まれた機種</div>${chipsOf(to)}
   <div class="lbl">出典</div>${srcList(o.src)}`;
