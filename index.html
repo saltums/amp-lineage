@@ -102,7 +102,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 .case{background:var(--acc);color:#1a1406;font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px;display:inline-block;margin-bottom:8px}
 #card a{color:var(--ink)}
 #hw table{border-collapse:collapse;width:100%;font-size:12.5px}#hw td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}#hw td:first-child{white-space:nowrap;font-weight:700}
-#gcb{border-color:var(--acc);color:var(--acc);margin-left:auto;margin-right:6px}
+#vwb{margin-left:auto}.gcb{border-color:var(--acc);color:var(--acc);margin-right:6px}
 #gcB{text-align:center;min-height:300px}
 .cap{width:110px;height:110px;margin:40px auto 12px;border-radius:50%;background:linear-gradient(180deg,var(--acc) 50%,#ecebe8 50%);box-shadow:0 0 0 4px #0003 inset;animation:shake .5s ease-in-out 2,pop .3s .9s forwards}
 .cap.rare{background:linear-gradient(180deg,#ff5fa2 50%,#ffd84a 50%);box-shadow:0 0 30px #ff5fa2}
@@ -114,17 +114,33 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 #gcB .ph img{max-height:170px;object-fit:cover}
 #gcB h2{margin:4px 0 2px}#gcB .t{font-size:13.5px;text-align:left;margin:8px 0}
 .gbtn{display:flex;gap:8px;justify-content:center;margin-top:10px}.gbtn button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card,#222);color:var(--ink);font-weight:700;font-size:14px}.gbtn .p{background:var(--acc);color:#1a1406;border-color:var(--acc)}
+
+#sc{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:manipulation}
+body.vsc #sc{display:block}body.vsc #g,body.vsc .lg,body.vsc .zb{display:none}
+#sc .ax{stroke:var(--line);stroke-width:1}#sc text{fill:var(--mute);font-size:10px}#sc .dt text{fill:var(--ink);font-size:9px}
+#sc .dt circle{stroke:#0008;stroke-width:1}
+body.tc .st circle{fill:#555;stroke:#777}
+body.tc .st[data-pt='EL34'] circle{fill:#f08a3c;stroke:#f08a3c}#sc .dt[data-pt='EL34'] circle{fill:#f08a3c}body.tc .st[data-pt='6L6'] circle{fill:#5aa9ff;stroke:#5aa9ff}#sc .dt[data-pt='6L6'] circle{fill:#5aa9ff}body.tc .st[data-pt='EL84'] circle{fill:#7bd389;stroke:#7bd389}#sc .dt[data-pt='EL84'] circle{fill:#7bd389}body.tc .st[data-pt='6V6'] circle{fill:#c58bff;stroke:#c58bff}#sc .dt[data-pt='6V6'] circle{fill:#c58bff}body.tc .st[data-pt='KT66'] circle{fill:#ff6b6b;stroke:#ff6b6b}#sc .dt[data-pt='KT66'] circle{fill:#ff6b6b}
+#sc .dt circle{fill:#777}
+#ptl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px 12px;background:#000a;border-radius:10px;padding:8px 10px;font-size:11.5px;pointer-events:none}#ptl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+body.tc .lg{display:none}body.tc:not(.vsc) #ptl{top:8px;bottom:auto}
+.vws{display:grid;gap:8px}.vws button{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}.vws button b{display:block;font-size:15px}.vws button span{font-size:12px;color:var(--mute)}.vws button.on{border-color:var(--acc)}
+#cmpb{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--acc);color:#1a1406;font-weight:700;border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:8px;align-items:center;z-index:5;font-size:13px;box-shadow:0 4px 16px #0008}#cmpb[hidden]{display:none}#cmpb button{border:0;background:#0002;border-radius:50%;width:26px;height:26px;font-weight:700}
+.ct{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.ct th,.ct td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top;text-align:left}.ct th{width:22%;color:var(--mute);font-weight:600}.ct td.df{color:var(--acc);font-weight:700}.ct thead td{font-weight:800;font-size:14px;border:0}
 </style>
 </head>
 <body>
 <header>
-  <h1><span></span>アンプの系譜</h1><button id="gcb" class="how gcb">ガチャ</button><button id="how" class="how">データの決め方</button>
+  <h1><span></span>アンプの系譜</h1><button id="vwb" class="how gcb">見方</button><button id="gcb" class="how gcb">ガチャ</button><button id="how" class="how" aria-label="データの決め方">？</button>
   <label class="sr"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="〇〇みたいな音／機種名で探す" aria-label="検索"><button id="clr" aria-label="クリア">✕</button></label>
 </header>
 <main id="stage">
   <svg id="g" role="img" aria-label="アンプの系譜図"></svg>
   <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じメーカー</span><span><i style="border-color:var(--tk)"></i>直系</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>再現</span><span><i style="border-top:2px solid var(--tp)"></i>設計者</span></div>
   <svg id="fv" aria-label="つながりの図"></svg>
+  <svg id="sc" aria-label="年代と出力の散布図"></svg>
+  <div id="ptl" hidden></div>
+  <div id="cmpb" hidden><span>比べる相手の駅をタップ</span><button id="cmpx" aria-label="取り消す">✕</button></div>
   <div id="rel" hidden></div>
   <div class="zb"><button id="zo" aria-label="縮小">−</button><button id="zf" aria-label="全体">⤢</button><button id="zi" aria-label="拡大">＋</button></div>
 </main>
@@ -140,10 +156,17 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <section class="sheet" id="card" aria-live="polite"><button class="x" data-close="card" aria-label="閉じる">✕</button><div id="cb"></div></section>
 
 <section class="sheet" id="gc" aria-label="アンプガチャ"><button class="x" data-close="gc" aria-label="閉じる">✕</button><div id="gcB"></div></section>
+<section class="sheet" id="vw" aria-label="見方"><button class="x" data-close="vw" aria-label="閉じる">✕</button><h2>見方を選ぶ</h2><div class="vws">
+<button data-vw="map"><b>路線図</b><span>メーカーごとの線で系譜をたどる（いつもの表示）</span></button>
+<button data-vw="tube"><b>出力管で色分け</b><span>路線図の駅を EL34／6L6／EL84／6V6／KT66 で塗り分ける</span></button>
+<button data-vw="sc"><b>年代×出力の散布図</b><span>横が登場年、縦が出力（W）。年と出力が出典で分かる機種だけ</span></button>
+<button data-vw="cmp"><b>2機種を比べる</b><span>機種ページの「比べる」を押して、相手の駅をタップ</span></button></div></section>
+<section class="sheet" id="cmp" aria-label="比較"><button class="x" data-close="cmp" aria-label="閉じる">✕</button><div id="cmpB"></div></section>
 <section class="sheet" id="hw" aria-label="データの決め方"><button class="x" data-close="hw" aria-label="閉じる">✕</button><h2>データの決め方</h2>
 <p style="margin:0 0 8px;font-size:13.5px">各機種には「仕様」と「音の言葉」の2種類のデータがあります。どちらも出典がある項目だけを付け、分からない項目は「—」にして絞り込みの対象から外しています。</p>
 <table>
 <tr><td>写真</td><td>Wikimedia Commonsにある、自由に使えるライセンスの写真だけを載せています。撮影者とライセンスは写真の下に表示。復刻版や別の年式の写真はその旨を書いています。中身（シャーシ）の写真は使わず、アンプの外観だけを載せます。</td></tr>
+<tr><td>見方</td><td>「見方」から、路線図・出力管の色分け・年代×出力の散布図に切り替えられます。散布図には、出典で年と出力が確かめられた機種だけを置きます。機種ページの「ほかの機種と比べる」で2台を並べて比べられます。</td></tr>
 <tr><td>ガチャ</td><td>全機種と特別仕様の中から1つをランダムに表示します。特別仕様が出たら「レア」です。出やすさは件数の比率そのままで、価値や希少さの評価ではありません。集めた数はこの端末だけに記録されます。</td></tr>
 <tr><td>出典ガチャ</td><td>このページを開かずに、集めた出典（Wikipedia・ギター誌の記事・メーカー公式ページ・公式動画）のどれかへランダムに直接飛ぶリンクです。/r/（全部）、/r/video/、/r/wiki/、/r/mag/、/r/official/ があります。販売店の出品ページは、消えることが多いので入れていません。</td></tr>
 <tr><td>特別仕様</td><td>限定版・シグネチャー・少数だけ作られた型など。出典で確かめられたものだけを機種ページの「特別仕様・レアな派生」に載せ、検索でも名前で見つかります。</td></tr>
@@ -157,6 +180,8 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 {
 let MKR={},LN=[],LANES=[],LC=[],LXS=[];
 const CTY=['米国','英国','欧州','日本','その他'];const ctyOf=c=>CTY.includes(c)?c:(['ドイツ','フィンランド'].includes(c)?'欧州':'その他');
+const PT={EL34:'#f08a3c','6L6':'#5aa9ff',EL84:'#7bd389','6V6':'#c58bff',KT66:'#ff6b6b'};
+const ptKey=o=>{const p=(o.sp||{}).pt||'';return p.includes('EL34')?'EL34':p.includes('6L6')?'6L6':p.includes('EL84')?'EL84':p.includes('6V6')?'6V6':p.includes('KT66')?'KT66':''};
 const ERAS=['40s','50s','60–62','63–67','68–79','80s','90s','00s','10s–'];
 const svg=document.getElementById('g'),q=document.getElementById('q'),res=document.getElementById('res');
 const cb=document.getElementById('cb'),card=document.getElementById('card');
@@ -197,7 +222,7 @@ function build(){
     const ca=x1-8,cb=x2-8,br=A.r===B.r?A.r:Math.max(A.r,B.r);slot[br]=(slot[br]||0)+1;const yh=ry[br]+3+((slot[br]-1)%5)*3;
     const d=Math.abs(cb-ca)<1?`M${x1} ${y1}H${ca}V${y2}H${x2}`:`M${x1} ${y1}H${ca}V${yh}H${cb}V${y2}H${x2}`;
     h+=`<path class="xf ${t}${inl?' inl':''}" data-a="${a}" data-b="${b}" d="${d}"/>`});
-  N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
+  N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" data-pt="${ptKey(o)}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
   svg.innerHTML=h+'</g>';home();mark();
 }
 const w=()=>svg.querySelector('#w');
@@ -226,7 +251,7 @@ document.getElementById('zi').onclick=()=>zoom(1.3,...mid());
 document.getElementById('zo').onclick=()=>zoom(1/1.3,...mid());
 document.getElementById('zf').onclick=fit;
 // sheets
-const sheets=['sf','card','hw','gc'];
+const sheets=['sf','card','hw','gc','vw','cmp'];
 const bd=document.createElement('div');bd.id='bd';document.body.appendChild(bd);
 const syncBd=()=>bd.classList.toggle('on',sheets.some(s=>document.getElementById(s).classList.contains('on')));
 let SHOWN=0;function show(id){SHOWN=performance.now();sheets.forEach(s=>document.getElementById(s).classList.toggle('on',s===id));syncBd()}
@@ -237,6 +262,47 @@ bd.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
 bd.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-SHOWN<500)return;closeAll()});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){document.getElementById(c.dataset.close).classList.remove('on');syncBd();if(c.dataset.close==='card')mark()}});
 document.getElementById('how').onclick=()=>show('hw');
+
+// ---- 見方 ----
+const scv=document.getElementById('sc'),ptl=document.getElementById('ptl'),cmpb=document.getElementById('cmpb');
+let VIEW='map';
+function setView(v){if(v==='cmp'){hide('vw');alert2('機種ページの「比べる」から使えます');return}
+  VIEW=v;document.body.classList.toggle('tc',v==='tube'||v==='sc');document.body.classList.toggle('vsc',v==='sc');
+  document.querySelectorAll('[data-vw]').forEach(b=>b.classList.toggle('on',b.dataset.vw===v));
+  ptl.hidden=!(v==='tube'||v==='sc');if(!ptl.hidden){const c={};N.forEach(o=>{const k=ptKey(o)||'不明';c[k]=(c[k]||0)+1});ptl.innerHTML=Object.entries(PT).map(([k,col])=>`<span><i style="background:${col}"></i>${k}（${c[k]||0}）</span>`).join('')+`<span><i style="background:#777"></i>出典なし（${c['不明']||0}）</span>`}
+  if(v==='sc')drawSc();hide('vw')}
+function alert2(t){const b=document.getElementById('res');if(b){b.textContent=t}}
+document.getElementById('vwb').onclick=()=>show('vw');
+document.getElementById('vw').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)setView(b.dataset.vw)});
+function drawSc(){const W=scv.clientWidth||390,H=scv.clientHeight||600,L=34,R=10,T=14,B=(ptl.offsetHeight||40)+30;
+  const X=y=>L+(y-1945)/(2026-1945)*(W-L-R),Y=w=>T+(1-Math.log(w)/Math.log(300))*(H-T-B);
+  let h='';[1950,1960,1970,1980,1990,2000,2010,2020].forEach(y=>h+=`<line class="ax" x1="${X(y)}" x2="${X(y)}" y1="${T}" y2="${H-B}"/><text x="${X(y)}" y="${H-B+12}" text-anchor="middle">${String(y).slice(2)}年代</text>`);
+  [1,5,15,50,100,200].forEach(w=>h+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}"/><text x="${L-4}" y="${Y(w)+3}" text-anchor="end">${w}W</text>`);
+  const P=N.filter(o=>/^\d{4}/.test(String(o.y))&&o.sp&&o.sp.w).map(o=>({o,x:X(+String(o.y).slice(0,4)),y:Y(o.sp.w)}));
+  // 同じ位置の点は少しずつずらし、ラベルは重ならない所だけに出す
+  const seen={};P.forEach(p=>{const key=Math.round(p.x/8)+'_'+Math.round(p.y/8);const n=seen[key]=(seen[key]||0)+1;if(n>1){const a=n*2.4,r=5+n*2.2;p.x+=Math.cos(a)*r;p.y+=Math.sin(a)*r}});
+  const box=[];const fits=(x,y,w)=>!box.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y-9<b[1]&&y>b[1]-9);
+  P.sort((a,b)=>a.x-b.x).forEach(p=>{const w=p.o.n.length*5.6+2;let lab='';for(const [dx,dy] of [[8,3],[8,-6],[8,12],[-8-w,3]]){const x=p.x+dx,y=p.y+dy;if(x>L&&x+w<W&&fits(x,y,w)){box.push([x,y,w]);lab=`<text x="${x}" y="${y}">${esc(p.o.n)}</text>`;break}}
+    box.push([p.x-6,p.y+6,12]);h+=`<g class="dt" data-n="${esc(p.o.id)}" data-pt="${ptKey(p.o)}"><circle cx="${p.x}" cy="${p.y}" r="6"/>${lab}</g>`});
+  h+=`<text x="${L}" y="${T-3}">年と出力が出典で分かる ${P.length}／${N.length}機種（タップで詳細）</text>`;scv.setAttribute('viewBox',`0 0 ${W} ${H}`);scv.innerHTML=h}
+scv.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g){if(CMP){doCmp(g.dataset.n);return}open(g.dataset.n)}});
+window.addEventListener('resize',()=>{if(VIEW==='sc')drawSc()});
+// ---- 比べる ----
+let CMP=null;
+function startCmp(id){CMP=id;closeAll();cmpb.hidden=false;cmpb.querySelector('span').textContent=`${by[id].n} と比べる相手の駅をタップ`}
+document.getElementById('cmpx').onclick=()=>{CMP=null;cmpb.hidden=true};
+function doCmp(id){const a=by[CMP],b=by[id];CMP=null;cmpb.hidden=true;if(!a||!b||a===b)return;
+  const sa=a.sp||{},sb=b.sp||{};const row=(lab,x,y)=>{const df=x!=null&&y!=null&&String(x)!==String(y);return `<tr><th>${lab}</th><td class="${df?'df':''}">${v(x)}</td><td class="${df?'df':''}">${v(y)}</td></tr>`};
+  const tags=o=>o.tg.length?o.tg.map(t=>TAG[t]).join('、'):null;
+  const link=E.filter(e=>(e[0]===a.id&&e[1]===b.id)||(e[0]===b.id&&e[1]===a.id));const TY={k:'直系',i:'影響',c:'再現',p:'設計者'};
+  const anc=o=>{const s=new Set(),q=[o.id];while(q.length){const c=q.pop();E.filter(e=>e[1]===c).forEach(e=>{if(!s.has(e[0])){s.add(e[0]);q.push(e[0])}})}return s};
+  const ca=anc(a),cb2=anc(b);const com=[...ca].filter(x=>cb2.has(x)).map(x=>by[x]).filter(Boolean).sort((p,q)=>q.r-p.r);
+  document.getElementById('cmpB').innerHTML=`<h2>2機種を比べる</h2><table class="ct"><thead><tr><th></th><td style="color:${LN[a.ln].c}">${esc(a.f)}</td><td style="color:${LN[b.ln].c}">${esc(b.f)}</td></tr></thead><tbody>
+  ${row('メーカー',MKR[a.m].n,MKR[b.m].n)}${row('年',a.y,b.y)}${row('種類',sa.k,sb.k)}${row('出力管',sa.pt,sb.pt)}${row('出力',sa.w==null?null:sa.w+'W',sb.w==null?null:sb.w+'W')}${row('整流',sa.rc,sb.rc)}${row('ch',sa.ch,sb.ch)}${row('スピーカー',sa.spk,sb.spk)}${row('音の言葉',tags(a),tags(b))}${row('特別仕様',(a.vr||[]).length||null,(b.vr||[]).length||null)}</tbody></table>
+  <div class="lbl">2台のつながり</div><p style="margin:4px 0;font-size:13px">${link.length?link.map(e=>`${esc(by[e[0]].n)} → ${esc(by[e[1]].n)}（${TY[e[2]]}）`).join('<br>'):com.length?`直接のつながりはなし。共通の祖先：${com.slice(0,3).map(o=>esc(o.n)).join('、')}`:'出典のあるつながりはまだ見つかっていません'}</p>
+  <div class="row" style="margin-top:10px"><button class="chip" data-go2="${esc(a.id)}">${esc(a.n)}を見る</button><button class="chip" data-go2="${esc(b.id)}">${esc(b.n)}を見る</button></div><p class="na">色付きの値は2台で違うところ。—は出典で確かめられていない値。</p>`;show('cmp')}
+document.getElementById('cmpB').addEventListener('click',e=>{const g=e.target.closest('[data-go2]');if(g)open(g.dataset.go2)});
+
 // ガチャ：機種（ノーマル）と特別仕様（レア）をまとめた箱から1つ引く。レアの出やすさは件数の比率そのまま
 let POOL=[];const pool=()=>POOL.length?POOL:(POOL=[...N.map(o=>({o})),...N.flatMap(o=>(o.vr||[]).map((v,i)=>({o,v,i})))]);
 let GOT=new Set();try{GOT=new Set(JSON.parse(localStorage.getItem('gacha')||'[]'))}catch(_){}
@@ -290,7 +356,7 @@ relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){g
 function centerOn(id){const o=by[id];const W=svg.clientWidth,H=svg.clientHeight;tx=W/2-(o.x+40)*k;ty=H*0.6-(o.yy)*k;apply()}
 let SAVED=null,TRAIL=[];function release(){FOC=null;TRAIL=[];mark();if(SAVED){({k,tx,ty}=SAVED);SAVED=null;apply()}}
 let OPENED=0;function goF(id){OPENED=performance.now();const i=TRAIL.indexOf(id);if(i>=0)TRAIL=TRAIL.slice(0,i+1);else TRAIL.push(id);FOC=id;mark()}
-function tapSt(id){if(FOC===id){release();return}if(!FOC){SAVED={k,tx,ty};TRAIL=[]}goF(id)}
+function tapSt(id){if(CMP){doCmp(id);return}if(FOC===id){release();return}if(!FOC){SAVED={k,tx,ty};TRAIL=[]}goF(id)}
 function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e[1]);if(e[1]===id)ids.add(e[0])});const os=[...ids].map(i=>by[i]);
   const x0=Math.min(...os.map(o=>o.x))-14,x1=Math.max(...os.map(o=>o.x))+BW+34,y0=Math.min(...os.map(o=>o.yy))-8,y1=Math.max(...os.map(o=>o.yy))+BH+8;
   const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
@@ -334,13 +400,14 @@ function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c
   <div class="lbl">音の言葉</div><div class="row">${o.tg.length?o.tg.map(t=>`<span class="tag">${esc(TAG[t])}</span>`).join(''):'<span class="na">出典で言葉にされた特徴はまだ未登録</span>'}</div>
   <p class="why">根拠：${esc(o.why||'')}</p>
   ${(o.ex||[]).length?`<div class="lbl">この音の例</div><div class="row">${o.ex.map(x=>`<span class="chip" style="cursor:default">${esc(x.n)}</span>`).join('')}</div>`:''}
+  <div class="row" style="margin-top:10px"><button class="chip primary" data-cmp="${esc(id)}">ほかの機種と比べる</button></div>
   <div class="lbl">元になった機種</div>${chipsOf(from)}<div class="lbl">ここから生まれた機種</div>${chipsOf(to)}
   <div class="lbl">公式の投稿</div>${embed(o)}
   <div class="lbl">出典</div>${srcList(o.src)}`;
   show('card');card.scrollTop=0;loadIG();
   svg.querySelectorAll('.xf').forEach(p=>{const on=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('hot',on);p.classList.toggle('dim',!on)});svg.querySelectorAll('.st').forEach(g=>{g.classList.toggle('lit',g.dataset.id===id);g.classList.toggle('dim',g.dataset.id!==id&&!E.some(e=>(e[0]===id&&e[1]===g.dataset.id)||(e[1]===id&&e[0]===g.dataset.id)));g.classList.remove('near')});
 }
-cb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){open(b.dataset.go);return}const m=e.target.closest('[data-mk]');if(m){openMaker(m.dataset.mk);return}const z=e.target.closest('[data-zoom]');if(z){hide('card');focusLane(+z.dataset.zoom)}});
+cb.addEventListener('click',e=>{const cm=e.target.closest('[data-cmp]');if(cm){startCmp(cm.dataset.cmp);return}const b=e.target.closest('[data-go]');if(b){open(b.dataset.go);return}const m=e.target.closest('[data-mk]');if(m){openMaker(m.dataset.mk);return}const z=e.target.closest('[data-zoom]');if(z){hide('card');focusLane(+z.dataset.zoom)}});
 const srcList=keys=>`<ul class="srcs">${keys.map(s=>SRC[s]?`<li><a href="${esc(SRC[s][1])}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></li>`:'').join('')}</ul>`;
 function openMaker(id){const m=MKR[id];if(!m)return;const l=LN[m.ln];card.style.setProperty('--c',l.c);const am=N.filter(o=>o.m===id).sort((a,b)=>a.r-b.r);
   cb.innerHTML=`<span class="lineb"><i></i>${esc(l.n)}線</span><h2>${esc(m.n)}</h2><div class="meta">${esc(m.c)}${m.y&&m.y!=='—'?`・${esc(m.y)}年創業`:''}</div><p style="margin:0">${esc(m.t)}</p>
