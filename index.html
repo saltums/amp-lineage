@@ -185,7 +185,7 @@ const hw=document.getElementById('hw');
 document.getElementById('how').onclick=()=>hw.classList.add('on');
 document.getElementById('hwx').onclick=()=>hw.classList.remove('on');
 hw.addEventListener('click',e=>{if(e.target===hw)hw.classList.remove('on')});
-fetch('amps.json').then(r=>r.json()).then(d=>{N=d.amps;E=d.edges;SRC=d.src;by=Object.fromEntries(N.map(o=>[o.id,o]));build()}).catch(()=>{svg.outerHTML='<p style="padding:20px">データを読み込めませんでした。</p>'});
+fetch('amps.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{N=d.amps;E=d.edges;SRC=d.src;by=Object.fromEntries(N.map(o=>[o.id,o]));build()}).catch(()=>{svg.outerHTML='<p style="padding:20px">データを読み込めませんでした。</p>'});
 }
 </script>
 </body>
