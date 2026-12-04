@@ -28,7 +28,7 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 #clr{border:0;background:none;width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--mute)}
 #stage{position:relative;overflow:hidden;touch-action:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #g{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
-.trunk{fill:none;stroke-width:5;stroke-linecap:round;opacity:.55;transition:opacity .2s}
+.spur{stroke-width:3!important}.trunk{fill:none;stroke-width:5;stroke-linecap:round;opacity:.55;transition:opacity .2s}
 .st circle{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:opacity .2s}
 .st text{font-size:9.5px;fill:#c9c7c2;pointer-events:none}
 .st{cursor:pointer}
@@ -37,6 +37,7 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 .lit circle{stroke:var(--acc);stroke-width:3}.lit text{fill:#fff;font-weight:700}
 .near circle{stroke:var(--acc);stroke-dasharray:2 2}
 .on .trunk{opacity:.9}
+.mlink{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:13px}
 .lane{font-size:9px;font-weight:700;cursor:pointer}
 .era{font-size:10px;fill:#5c5b58;font-weight:700}
 .lg{position:absolute;left:8px;bottom:8px;background:rgba(15,16,18,.85);border:1px solid var(--line);border-radius:10px;padding:4px 8px;max-width:calc(100% - 170px);font-size:10.5px;line-height:1.6;color:var(--mute);display:flex;gap:2px 12px;pointer-events:none;flex-wrap:wrap}
@@ -69,6 +70,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 .lbl{font-size:12px;color:var(--mute);margin-top:14px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .tag{border-radius:999px;padding:3px 10px;font-size:12.5px;border:1px solid var(--c);color:var(--ink)}
+.deep{margin:8px 0 0;font-size:14px;line-height:1.65;color:#d6d4cf}
 .why{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 .srcs{font-size:12px;margin:4px 0 0;padding-left:18px;color:var(--mute)}.srcs li{margin:3px 0}
 .emb{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:6px}.emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -102,6 +104,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <section class="sheet" id="hw" aria-label="データの決め方"><button class="x" data-close="hw" aria-label="閉じる">✕</button><h2>データの決め方</h2>
 <p style="margin:0 0 8px;font-size:13.5px">各機種には「仕様」と「音の言葉」の2種類のデータがあります。どちらも出典がある項目だけを付け、分からない項目は「—」にして絞り込みの対象から外しています。</p>
 <table>
+<tr><td>路線</td><td>1本の線が1つのメーカー。大手は単独の路線、小さいメーカーは国ごとにまとめた路線にしています。路線名をタップするとメーカーの説明が開きます。</td></tr>
 <tr><td>仕様</td><td>出力管・出力（W）・整流・チャンネル数・スピーカー・種類。メーカーや雑誌、販売店の仕様表から。</td></tr>
 <tr><td>音の言葉</td><td>雑誌・メーカー・百科事典で実際に使われている言葉をタグにしたもの（例：「ヘッドルームが広い」「早く歪む」）。Tweed期は早く歪み圧縮感が強く、ブラックフェイス期はヘッドルームが最も広い、などの時代傾向はTape Opの解説に基づきます。</td></tr>
 <tr><td>一致／近い</td><td>選んだ条件をすべて満たすと「一致」、半分以上満たすと「近い」として点線で示します。</td></tr>
@@ -109,9 +112,8 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 
 <script>
 {
-const MK={fe:['Fender','var(--fe)'],ma:['Marshall','var(--ma)'],me:['Mesa/Boogie','var(--me)'],rv:['Rivera','var(--rv)'],du:['Dumble系','var(--du)'],vx:['Vox系','var(--vx)'],bo:['工房・ブティック','var(--bo)'],uk:['英国','var(--uk)'],eu:['欧州','var(--eu)'],us:['米国','var(--us)'],jp:['日本','var(--jp)'],dg:['デジタル','var(--dg)']};
-const LANES=['Fender 小型','Fender Deluxe','Fender 大型','Marshall系','米ハイゲイン','Dumble系','Vox系','英国','欧州','米国その他','工房・再現','日本・デジタル'];
-const LC=['#f2b134','#e8892b','#f6d55c','#b9bcc2','#2fb39a','#e0563b','#7fb241','#e07a2f','#8f86e0','#d98aa4','#5b9be0','#e04a6a'];
+let MKR={},LN=[],LANES=[],LC=[],LXS=[];
+const CTY=['米国','英国','欧州','日本','その他'];const ctyOf=c=>CTY.includes(c)?c:(['ドイツ','フィンランド'].includes(c)?'欧州':'その他');
 const ERAS=['40s','50s','60–62','63–67','68–79','80s','90s','00s','10s–'];
 const svg=document.getElementById('g'),q=document.getElementById('q'),res=document.getElementById('res');
 const cb=document.getElementById('cb'),card=document.getElementById('card');
@@ -125,39 +127,48 @@ const SPEC=[
  {g:'出力',o:[['〜15W',a=>a.sp.w!=null&&a.sp.w<=15],['16〜40W',a=>a.sp.w>15&&a.sp.w<=40],['41〜100W',a=>a.sp.w>40&&a.sp.w<=100],['100W超',a=>a.sp.w>100]]},
  {g:'整流',o:[['真空管整流',a=>a.sp.rc==='真空管'],['半導体整流',a=>a.sp.rc==='半導体']]},
  {g:'チャンネル',o:[['1ch',a=>a.sp.ch===1],['2ch以上',a=>a.sp.ch>=2]]}];
+SPEC.push({g:'メーカーの国',o:CTY.map(c=>[c,a=>ctyOf(MKR[a.m].c)===c])});
 const SEL={spec:new Set(),tag:new Set()};
 const TIC={hr:'M3 18h18M5 18V6M19 18V6',cl:'M4 12h16',eb:'M3 12l3-6 3 12 3-12 3 12 3-12 3 6',hg:'M3 18l3-12 2 12 2-12 2 12 2-12 2 12 2-12 2 12',mv:'M4 16h3l5 4V4L7 8H4z',cp:'M3 6h18M3 18h18M8 9l4 3-4 3M16 9l-4 3 4 3',ts:'M12 3v9M8 8l4 4 4-4M5 21h14',lo:'M2 12q5-10 10 0t10 0',mid:'M3 18q9-20 18 0',br:'M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4',pp:'M5 4h14v16H5zM9 14h6',vib:'M2 12q2-6 4 0t4 0 4 0 4 0 4 0',fx:'M4 4h16v16H4zM8 8h8v8H8z'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TIC[k]||''}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 function layout(){
+  LXS=[];let x=LX;LN.forEach((l,i)=>{LXS[i]=x;x+=l.t*LW});
   const cells={};N.forEach(o=>{const key=o.ln+'-'+o.r;(cells[key]=cells[key]||[]).push(o)});
-  const rh=ERAS.map((_,r)=>{let m=1;for(let l=0;l<LANES.length;l++){const c=cells[l+'-'+r];if(c)m=Math.max(m,c.length)}return Math.max(56,m*(BH+GAP)+16)});
+  // 各セルで駅をトラックに振り分け（Fenderは指定トラック、他は順番に）
+  const stack={};Object.entries(cells).forEach(([key,c])=>{const T=LN[c[0].ln].t;const cols=Array.from({length:T},()=>[]);c.forEach((o,i)=>{const t=o.tr!=null?o.tr:i%T;cols[t].push(o);o._t=t});cols.forEach(col=>col.forEach((o,i)=>{o._i=i;o._n=col.length}));stack[key]=Math.max(...cols.map(c=>c.length))});
+  const rh=ERAS.map((_,r)=>{let m=1;Object.entries(stack).forEach(([key,n])=>{if(+key.split('-')[1]===r)m=Math.max(m,n)});return Math.max(52,m*(BH+GAP)+14)});
   const ry=[];let y=TOP;rh.forEach((h,i)=>{ry[i]=y;y+=h});
-  N.forEach(o=>{const c=cells[o.ln+'-'+o.r];const i=c.indexOf(o);const tot=c.length*(BH+GAP)-GAP;o.x=LX+o.ln*LW+2;o.yy=ry[o.r]+(rh[o.r]-tot)/2+i*(BH+GAP)});
-  WW=LX+LANES.length*LW+4;WH=y+8;return {rh,ry};
+  N.forEach(o=>{const tot=o._n*(BH+GAP)-GAP;o.x=LXS[o.ln]+o._t*LW+2;o.yy=ry[o.r]+(rh[o.r]-tot)/2+o._i*(BH+GAP)});
+  WW=x+4;WH=y+8;return {rh,ry};
 }
 function build(){
   const {rh,ry}=layout();let h='<g id="w">';
   ERAS.forEach((e,i)=>{h+=`<rect x="0" y="${ry[i]}" width="${WW}" height="${rh[i]}" fill="${i%2?'transparent':'rgba(255,255,255,.025)'}"/><text class="era" x="6" y="${ry[i]+14}">${e}</text>`});
   const sx=o=>o.x+10,sy=o=>o.yy+BH/2;
-  LANES.forEach((l,i)=>{const st=N.filter(o=>o.ln===i);h+=`<g class="ln" data-l="${i}">`;if(st.length>1){const ys=st.map(sy);h+=`<path class="trunk" d="M${LX+i*LW+12} ${Math.min(...ys)}V${Math.max(...ys)}" stroke="${LC[i]}"/>`}h+=`<text class="lane" data-l="${i}" x="${LX+i*LW+4}" y="22" fill="${LC[i]}">${l}</text></g>`});
+  LN.forEach((l,i)=>{const st=N.filter(o=>o.ln===i);const x0=LXS[i]+12;h+=`<g class="ln" data-l="${i}">`;if(i)h+=`<line x1="${LXS[i]-2}" y1="8" x2="${LXS[i]-2}" y2="${WH}" stroke="rgba(255,255,255,.05)"/>`;
+    for(let t=0;t<l.t;t++){const ss=st.filter(o=>o._t===t);if(!ss.length)continue;const ys=ss.map(sy),xx=sx(ss[0]);h+=`<path class="trunk${t?' spur':''}" d="M${xx} ${Math.min(...ys)-6}V${Math.max(...ys)+6}" stroke="${l.c}"/>`}
+    h+=`<text class="lane" data-l="${i}" x="${LXS[i]+4}" y="22" fill="${l.c}">${esc(l.n)} ›</text></g>`});
   E.forEach(([a,b,t])=>{const A=by[a],B=by[b];if(A.ln===B.ln&&t==='k')return;const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);const dx=Math.abs(x2-x1);let d;
     if(y2-y1>=dx){const yb=y2-dx;d=`M${x1} ${y1}V${yb}L${x2} ${y2}`}else if(y2>y1){const t2=y2-y1;d=`M${x1} ${y1}L${x1+(x2>x1?t2:-t2)} ${y2}H${x2}`}else{d=`M${x1} ${y1}H${x2}V${y2}`}
     h+=`<path class="xf ${t}" data-a="${a}" data-b="${b}" d="${d}"/>`});
   N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
-  svg.innerHTML=h+'</g>';fit();mark();
+  svg.innerHTML=h+'</g>';home();mark();
 }
 const w=()=>svg.querySelector('#w');
 function apply(){const g=w();g&&g.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`)}
 function fit(){if(!WW)return;const W=svg.clientWidth,H=svg.clientHeight-58;k=Math.min(W/WW,H/WH);tx=(W-WW*k)/2;ty=Math.max(0,(H-WH*k)/2);apply()}
 function zoom(f,cx,cy){const nk=Math.min(6,Math.max(.3,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;apply()}
-function focusLane(l){const W=svg.clientWidth,H=svg.clientHeight-58;const span=2.4*LW;k=Math.min(W/span,H/WH*1.6,4);const cx=LX+l*LW+LW/2;tx=W/2-cx*k;ty=4;apply()}
-const ro=new ResizeObserver(fit);ro.observe(svg);
+function focusLane(l){const W=svg.clientWidth;const span=(LN[l].t+1)*LW;k=Math.min(W/span,1.2);const cx=LXS[l]+LN[l].t*LW/2;const st=N.filter(o=>o.ln===l);const y0=st.length?Math.min(...st.map(o=>o.yy)):0;tx=W/2-cx*k;ty=40-y0*k;apply()}
+let lastW=0;function home(){if(!WW)return;const W=svg.clientWidth;k=Math.max(Math.min(W/WW,1),0.62);tx=W/WW<0.62?4:(W-WW*k)/2;ty=4;apply()}
+const ro=new ResizeObserver(()=>{const W=svg.clientWidth;if(W!==lastW){lastW=W;home()}});ro.observe(svg);
 const P=new Map();let mv=0,last=null;
-svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;last=null});
+svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;last=null});
 svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];mv+=Math.abs(dx)+Math.abs(dy);
-  if(P.size===1){tx+=dx;ty+=dy;apply()}else if(P.size===2){const [a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last){const r=svg.getBoundingClientRect();zoom(d/last,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}last=d}
-  P.set(e.pointerId,[e.clientX,e.clientY])});
-svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)open(t.dataset.id);else if(el?.classList.contains('lane'))focusLane(+el.dataset.l)}P.delete(e.pointerId);if(P.size<2)last=null});
+  if(P.size===1){P.set(e.pointerId,[e.clientX,e.clientY]);tx+=dx;ty+=dy;apply();return}
+  const r=svg.getBoundingClientRect();const o=[...P.values()].slice(0,2).map(q=>[q[0],q[1]]);P.set(e.pointerId,[e.clientX,e.clientY]);const n=[...P.values()].slice(0,2);
+  const mid=v=>[(v[0][0]+v[1][0])/2-r.left,(v[0][1]+v[1][1])/2-r.top],dist=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
+  const m0=mid(o),m1=mid(n);const nk=Math.min(6,Math.max(.3,k*dist(n)/dist(o)));const wx=(m0[0]-tx)/k,wy=(m0[1]-ty)/k;k=nk;tx=m1[0]-wx*k;ty=m1[1]-wy*k;apply()});
+svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)open(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l)}P.delete(e.pointerId);if(P.size<2)last=null});
 svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);last=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 svg.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(t.dataset.id)}});
@@ -168,6 +179,7 @@ document.getElementById('zf').onclick=fit;
 // sheets
 const sheets=['sf','card','hw'];
 function show(id){sheets.forEach(s=>document.getElementById(s).classList.toggle('on',s===id))}
+function hide(id){document.getElementById(id).classList.remove('on');mark()}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){document.getElementById(c.dataset.close).classList.remove('on');if(c.dataset.close==='card')mark()}});
 document.getElementById('how').onclick=()=>show('hw');
 let mode='spec';
@@ -188,7 +200,7 @@ const preds=()=>[...[...SEL.spec].map(key=>{const [g,o]=key.split('-').map(Numbe
 function label(set,isSpec){if(!set.size)return '指定なし';const names=[...set].map(key=>isSpec?SPEC[+key.split('-')[0]].o[+key.split('-')[1]][0]:TAG[key]);return names.slice(0,2).join('・')+(names.length>2?` ほか${names.length-2}`:'')}
 function mark(){
   const s=norm(q.value);const P2=preds();const full=new Set(),near=new Set();
-  N.forEach(o=>{const ex=(o.ex||[]).flatMap(x=>[x.n,...(x.a||[])]);const hay=norm([o.n,o.f,MK[o.mk][0],o.c,...ex].join(' '));if(s&&!hay.includes(s))return;
+  N.forEach(o=>{const ex=(o.ex||[]).flatMap(x=>[x.n,...(x.a||[])]);const hay=norm([o.n,o.f,MKR[o.m].n,o.c,...ex].join(' '));if(s&&!hay.includes(s))return;
     if(!P2.length){full.add(o.id);return}const n=P2.filter(p=>p(o)).length;if(n===P2.length)full.add(o.id);else if(n*2>=P2.length&&n>0)near.add(o.id)});
   const act=s||P2.length;
   svg.querySelectorAll('.st').forEach(g=>{const id=g.dataset.id;g.classList.toggle('dim',!!act&&!full.has(id)&&!near.has(id));g.classList.toggle('lit',!!act&&full.has(id));g.classList.toggle('near',!!act&&near.has(id))});
@@ -200,25 +212,34 @@ function mark(){
 }
 const chipsOf=ids=>ids.length?`<div class="row">${ids.map(i=>`<button class="chip" data-go="${esc(i)}">${esc(by[i].f)}</button>`).join('')}</div>`:'<div class="row na">なし</div>';
 function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font-size:13px"><a href="${esc(o.url)}" target="_blank" rel="noopener">公式サイトを開く</a></div>`:'<div class="row na">公式の投稿は未登録</div>';
-  if(e.yt)return `<div class="emb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.yt)}" title="${esc(o.f)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="na">${esc(e.by||'')} 公式チャンネル</div>`;
+  if(e.yt)return `<div class="emb"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.yt)}" title="${esc(o.f)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="na">${esc(e.by||'')} 公式チャンネル${e.nt?'・'+esc(e.nt):''}</div>`;
   if(e.ig)return `<blockquote class="instagram-media" data-instgrm-permalink="${esc(e.ig)}" style="margin:6px 0;width:100%"></blockquote>`;return ''}
 function loadIG(){if(!cb.querySelector('.instagram-media'))return;if(window.instgrm){instgrm.Embeds.process();return}const sc=document.createElement('script');sc.src='https://www.instagram.com/embed.js';sc.async=true;document.body.appendChild(sc)}
 const v=x=>x==null?'<span class="na">—</span>':esc(x);
-function open(id){const o=by[id];if(!o)return;card.style.setProperty('--c',LC[o.ln]);
+function open(id){const o=by[id];if(!o)return;card.style.setProperty('--c',LN[o.ln].c);
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
-  cb.innerHTML=`${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LANES[o.ln])}線</span><h2>${esc(o.f)}</h2><div class="meta">${esc(MK[o.mk][0])}・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>
+  cb.innerHTML=`${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
   <div class="spec"><div><b>種類</b><span>${v(sp.k)}</span></div><div><b>出力管</b><span>${v(sp.pt)}</span></div><div><b>出力</b><span>${sp.w==null?v(null):esc(sp.w)+'W'}</span></div><div><b>整流</b><span>${v(sp.rc)}</span></div><div><b>ch</b><span>${v(sp.ch)}</span></div><div><b>スピーカー</b><span>${v(sp.spk)}</span></div></div>
   <div class="lbl">音の言葉</div><div class="row">${o.tg.length?o.tg.map(t=>`<span class="tag">${esc(TAG[t])}</span>`).join(''):'<span class="na">出典で言葉にされた特徴はまだ未登録</span>'}</div>
   <p class="why">根拠：${esc(o.why||'')}</p>
   ${(o.ex||[]).length?`<div class="lbl">この音の例</div><div class="row">${o.ex.map(x=>`<span class="chip" style="cursor:default">${esc(x.n)}</span>`).join('')}</div>`:''}
   <div class="lbl">元になった機種</div>${chipsOf(from)}<div class="lbl">ここから生まれた機種</div>${chipsOf(to)}
   <div class="lbl">公式の投稿</div>${embed(o)}
-  <div class="lbl">出典</div><ul class="srcs">${o.src.map(s=>SRC[s]?`<li><a href="${esc(SRC[s][1])}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></li>`:'').join('')}</ul>`;
+  <div class="lbl">出典</div>${srcList(o.src)}`;
   show('card');card.scrollTop=0;loadIG();
   svg.querySelectorAll('.xf').forEach(p=>{const on=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('hot',on);p.classList.toggle('dim',!on)});svg.querySelectorAll('.st').forEach(g=>{g.classList.toggle('lit',g.dataset.id===id);g.classList.toggle('dim',g.dataset.id!==id&&!E.some(e=>(e[0]===id&&e[1]===g.dataset.id)||(e[1]===id&&e[0]===g.dataset.id)));g.classList.remove('near')});
 }
-cb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)open(b.dataset.go)});
-fetch('amps.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{N=d.amps;E=d.edges;SRC=d.src;TAG=d.tags;by=Object.fromEntries(N.map(o=>[o.id,o]));build()}).catch(()=>{svg.outerHTML='<p style="padding:20px">データを読み込めませんでした。</p>'});
+cb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){open(b.dataset.go);return}const m=e.target.closest('[data-mk]');if(m){openMaker(m.dataset.mk);return}const z=e.target.closest('[data-zoom]');if(z){hide('card');focusLane(+z.dataset.zoom)}});
+const srcList=keys=>`<ul class="srcs">${keys.map(s=>SRC[s]?`<li><a href="${esc(SRC[s][1])}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></li>`:'').join('')}</ul>`;
+function openMaker(id){const m=MKR[id];if(!m)return;const l=LN[m.ln];card.style.setProperty('--c',l.c);const am=N.filter(o=>o.m===id).sort((a,b)=>a.r-b.r);
+  cb.innerHTML=`<span class="lineb"><i></i>${esc(l.n)}線</span><h2>${esc(m.n)}</h2><div class="meta">${esc(m.c)}${m.y&&m.y!=='—'?`・${esc(m.y)}年創業`:''}</div><p style="margin:0">${esc(m.t)}</p>
+  <div class="lbl">このメーカーの機種</div>${chipsOf(am.map(o=>o.id))}
+  <div class="row"><button class="chip primary" data-zoom="${m.ln}">路線図でこの線を見る</button>${m.url?`<a class="chip" href="${esc(m.url)}" target="_blank" rel="noopener">公式サイト</a>`:''}</div>
+  <div class="lbl">出典</div>${srcList(m.src)}`;show('card');card.scrollTop=0}
+function openLane(i){const l=LN[i];if(l.m.length===1){openMaker(l.m[0]);return}card.style.setProperty('--c',l.c);
+  cb.innerHTML=`<span class="lineb"><i></i>${esc(l.n)}線</span><h2>${esc(l.n)}</h2><div class="meta">${l.m.length}社</div><div class="row">${l.m.map(k=>`<button class="chip" data-mk="${esc(k)}">${esc(MKR[k].n)}</button>`).join('')}</div>
+  <div class="row"><button class="chip primary" data-zoom="${i}">路線図でこの線を見る</button></div>`;show('card');card.scrollTop=0}
+fetch('amps.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{N=d.amps;E=d.edges;SRC=d.src;TAG=d.tags;MKR=d.makers;LN=d.lanes;by=Object.fromEntries(N.map(o=>[o.id,o]));build()}).catch(()=>{svg.outerHTML='<p style="padding:20px">データを読み込めませんでした。</p>'});
 }
 </script>
 </body>
