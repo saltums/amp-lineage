@@ -223,7 +223,13 @@ function build(){
     const d=Math.abs(cb-ca)<1?`M${x1} ${y1}H${ca}V${y2}H${x2}`:`M${x1} ${y1}H${ca}V${yh}H${cb}V${y2}H${x2}`;
     h+=`<path class="xf ${t}${inl?' inl':''}" data-a="${a}" data-b="${b}" d="${d}"/>`});
   N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" data-pt="${ptKey(o)}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
-  svg.innerHTML=h+'</g><g id="hd"></g>';home();mark();
+  svg.innerHTML=h+'</g><g id="hd"></g>';
+  // 右隣の駅とラベルが重なるときは、ぶつかる手前で切って「…」を付ける（正式名はタップで出る）
+  N.forEach(o=>{const t=svg.querySelector(`.st[data-id="${CSS.escape(o.id)}"] text`);if(!t)return;const x0=sx(o)+9;let lim=Infinity;
+    N.forEach(p=>{if(p===o)return;const px=sx(p)-7;if(px>x0&&Math.abs(sy(p)-sy(o))<BH)lim=Math.min(lim,px)});
+    if(lim===Infinity)return;const av=lim-x0-2;if(t.getComputedTextLength()<=av)return;let s=o.n.replace(/…$/,'');
+    while(s.length>1){s=s.slice(0,-1);t.textContent=s+'…';if(t.getComputedTextLength()<=av)break}});
+  home();mark();
 }
 const w=()=>svg.querySelector('#w');
 function apply(){const g=w();g&&g.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);drawHd()}
