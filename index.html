@@ -40,6 +40,12 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 #rel .rw{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}#rel .rw>span{color:var(--mute);font-size:11px;flex:none;margin-right:2px}
 #rel .rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px 2px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;font-size:12px}
 #rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}
+#fv{display:none}#fv.on{display:block}#fv.on~.zb{display:none}
+#fv{position:absolute;inset:0;width:100%;height:100%;background:var(--bg);touch-action:manipulation}
+#fv .nd rect{fill:var(--panel);stroke-width:1.5}#fv .nd text{fill:var(--ink);font-size:13px;font-weight:600}#fv .nd .s{fill:var(--mute);font-size:10.5px;font-weight:400}
+#fv .nd{cursor:pointer}#fv .me rect{fill:#2a2310;stroke-width:2.5}#fv .ed{fill:none;stroke-width:2.2}#fv .ed.k{stroke:var(--tk)}#fv .ed.i{stroke:var(--ti);stroke-dasharray:6 4}#fv .ed.c{stroke:var(--tc);stroke-dasharray:2 4}#fv .ed.p{stroke:var(--tp)}
+#fv .pl rect{rx:9}#fv .pl text{font-size:10.5px;font-weight:700;fill:#111}#fv .hdr{fill:var(--mute);font-size:11px}
+.hid,.xf.inl{display:none}.xf.inl.hot{display:inline}
 .dim{opacity:.12}
 .lit circle{stroke:var(--acc);stroke-width:3}.lit text{fill:#fff;font-weight:700}
 .near circle{stroke:var(--acc);stroke-dasharray:2 2}
@@ -95,6 +101,7 @@ footer{background:var(--bg);padding:10px 10px calc(10px + env(safe-area-inset-bo
 <main id="stage">
   <svg id="g" role="img" aria-label="アンプの系譜図"></svg>
   <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じメーカー</span><span><i style="border-color:var(--tk)"></i>直系</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>再現</span><span><i style="border-top:2px solid var(--tp)"></i>設計者</span></div>
+  <svg id="fv" aria-label="つながりの図"></svg>
   <div id="rel" hidden></div>
   <div class="zb"><button id="zo" aria-label="縮小">−</button><button id="zf" aria-label="全体">⤢</button><button id="zi" aria-label="拡大">＋</button></div>
 </main>
@@ -157,11 +164,11 @@ function build(){
     if(l.m.length===1){for(let t=0;t<l.t;t++){const ss=st.filter(o=>o._t===t);if(!ss.length)continue;const ys=ss.map(sy),xx=sx(ss[0]);h+=`<path class="trunk${t?' spur':''}" d="M${xx} ${Math.min(...ys)-6}V${Math.max(...ys)+6}" stroke="${l.c}"/>`}}
     else{l.m.forEach(mid=>{const ss=st.filter(o=>o.m===mid).sort((a,b)=>a.yy-b.yy);if(ss.length<2)return;h+=`<path class="trunk spur" d="M${ss.map(o=>sx(o)+' '+sy(o)).join('L')}" stroke="${l.c}"/>`})}
     h+=`<text class="lane" data-l="${i}" x="${LXS[i]+4}" y="22" fill="${l.c}">${esc(l.n)} ›</text></g>`});
-  const slot={};E.forEach(([a,b,t])=>{const A=by[a],B=by[b];if(A.ln===B.ln&&t==='k')return;const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);
+  const slot={};E.forEach(([a,b,t])=>{const A=by[a],B=by[b];const inl=A.ln===B.ln&&t==='k';const x1=sx(A),y1=sy(A),x2=sx(B),y2=sy(B);
     // 駅の円を通らないよう、縦は各駅の左の通路（x-8）、横は年代の境目（駅のない帯）を通す
     const ca=x1-8,cb=x2-8,br=A.r===B.r?A.r:Math.max(A.r,B.r);slot[br]=(slot[br]||0)+1;const yh=ry[br]+3+((slot[br]-1)%5)*3;
     const d=Math.abs(cb-ca)<1?`M${x1} ${y1}H${ca}V${y2}H${x2}`:`M${x1} ${y1}H${ca}V${yh}H${cb}V${y2}H${x2}`;
-    h+=`<path class="xf ${t}" data-a="${a}" data-b="${b}" d="${d}"/>`});
+    h+=`<path class="xf ${t}${inl?' inl':''}" data-a="${a}" data-b="${b}" d="${d}"/>`});
   N.forEach(o=>{h+=`<g class="st" data-id="${esc(o.id)}" data-l="${o.ln}" tabindex="0" role="button" aria-label="${esc(o.f)}"><rect x="${o.x}" y="${o.yy}" width="${BW}" height="${BH}" fill="transparent"/><circle cx="${sx(o)}" cy="${sy(o)}" r="${o.cs?6:4.5}"${o.cs?' style="stroke:var(--acc)"':''}/><text x="${sx(o)+9}" y="${sy(o)+3.5}">${esc(o.n)}</text></g>`});
   svg.innerHTML=h+'</g>';home();mark();
 }
@@ -179,7 +186,7 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.g
   const r=svg.getBoundingClientRect();const o=[...P.values()].slice(0,2).map(q=>[q[0],q[1]]);P.set(e.pointerId,[e.clientX,e.clientY]);const n=[...P.values()].slice(0,2);
   const mid=v=>[(v[0][0]+v[1][0])/2-r.left,(v[0][1]+v[1][1])/2-r.top],dist=v=>Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
   const m0=mid(o),m1=mid(n);const nk=Math.min(6,Math.max(.3,k*dist(n)/dist(o)));const wx=(m0[0]-tx)/k,wy=(m0[1]-ty)/k;k=nk;tx=m1[0]-wx*k;ty=m1[1]-wy*k;apply()});
-svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)tapSt(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l);else if(FOC){FOC=null;mark()}}P.delete(e.pointerId);if(P.size<2)last=null});
+svg.addEventListener('pointerup',e=>{if(P.size===1&&mv<8){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el?.closest('.st');if(t)tapSt(t.dataset.id);else if(el?.classList.contains('lane'))openLane(+el.dataset.l);else if(FOC)release()}P.delete(e.pointerId);if(P.size<2)last=null});
 svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);last=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 svg.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapSt(t.dataset.id)}});
@@ -210,6 +217,7 @@ const norm=s=>s.toLowerCase().normalize('NFKC').replace(/[\s・\-'"’.]/g,'');
 const preds=()=>[...[...SEL.spec].map(key=>{const [g,o]=key.split('-').map(Number);return SPEC[g].o[o][1]}),...[...SEL.tag].map(t=>a=>a.tg.includes(t))];
 function label(set,isSpec){if(!set.size)return '指定なし';const names=[...set].map(key=>isSpec?SPEC[+key.split('-')[0]].o[+key.split('-')[1]][0]:TAG[key]);return names.slice(0,2).join('・')+(names.length>2?` ほか${names.length-2}`:'')}
 function mark(){
+  svg.querySelectorAll('.hid').forEach(x=>x.classList.remove('hid'));
   const s=norm(q.value);const P2=preds();const full=new Set(),near=new Set();
   N.forEach(o=>{const ex=(o.ex||[]).flatMap(x=>[x.n,...(x.a||[])]);const hay=norm([o.n,o.f,MKR[o.m].n,o.c,...ex].join(' '));if(s&&!hay.includes(s))return;
     if(!P2.length){full.add(o.id);return}const n=P2.filter(p=>p(o)).length;if(n===P2.length)full.add(o.id);else if(n*2>=P2.length&&n>0)near.add(o.id)});
@@ -220,7 +228,7 @@ function mark(){
   document.getElementById('nSpec').textContent=label(SEL.spec,true);document.getElementById('nTag').textContent=label(SEL.tag,false);
   document.getElementById('bSpec').classList.toggle('on',SEL.spec.size>0);document.getElementById('bTag').classList.toggle('on',SEL.tag.size>0);
   res.innerHTML=act?`一致 ${full.size}<br>近い ${near.size}`:`${N.length}機種`;
-  if(FOC)applyFocus(FOC);else relBox.hidden=true;
+  if(FOC)applyFocus(FOC);else{relBox.hidden=true;fv.classList.remove('on');svg.style.visibility=''}
 }
 const chipsOf=ids=>ids.length?`<div class="row">${ids.map(i=>`<button class="chip" data-go="${esc(i)}">${esc(by[i].f)}</button>`).join('')}</div>`:'<div class="row na">なし</div>';
 function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font-size:13px"><a href="${esc(o.url)}" target="_blank" rel="noopener">公式サイトを開く</a></div>`:'<div class="row na">公式の投稿は未登録</div>';
@@ -229,23 +237,32 @@ function embed(o){const e=o.emb;if(!e)return o.url?`<div class="row" style="font
 function loadIG(){if(!cb.querySelector('.instagram-media'))return;if(window.instgrm){instgrm.Embeds.process();return}const sc=document.createElement('script');sc.src='https://www.instagram.com/embed.js';sc.async=true;document.body.appendChild(sc)}
 const v=x=>x==null?'<span class="na">—</span>':esc(x);
 let FOC=null;const relBox=document.getElementById('rel');
-relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){FOC=f.dataset.f;mark();fitRel(FOC);return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
+relBox.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){FOC=f.dataset.f;mark();return}const g=e.target.closest('[data-open]');if(g)open(g.dataset.open)});
 function centerOn(id){const o=by[id];const W=svg.clientWidth,H=svg.clientHeight;tx=W/2-(o.x+40)*k;ty=H*0.6-(o.yy)*k;apply()}
-function tapSt(id){if(FOC===id){open(id);return}FOC=id;mark();fitRel(id)}
+let SAVED=null;function release(){FOC=null;mark();if(SAVED){({k,tx,ty}=SAVED);SAVED=null;apply()}}
+function tapSt(id){if(FOC===id){release();return}if(!FOC)SAVED={k,tx,ty};FOC=id;mark()}
 function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e[1]);if(e[1]===id)ids.add(e[0])});const os=[...ids].map(i=>by[i]);
   const x0=Math.min(...os.map(o=>o.x))-14,x1=Math.max(...os.map(o=>o.x))+BW+34,y0=Math.min(...os.map(o=>o.yy))-8,y1=Math.max(...os.map(o=>o.yy))+BH+8;
   const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
   k=Math.max(.3,Math.min(W/(x1-x0),ah/(y1-y0),1.3));tx=(W-(x1-x0)*k)/2-x0*k;ty=top+(ah-(y1-y0)*k)/2-y0*k;apply()}
-function applyFocus(id){const rel=new Set([id]);E.forEach(e=>{if(e[0]===id)rel.add(e[1]);if(e[1]===id)rel.add(e[0])});
-  svg.querySelectorAll('.xf').forEach(p=>{const on=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('hot',on);p.classList.toggle('dim',!on)});
-  svg.querySelectorAll('.st').forEach(g=>{const i=g.dataset.id;g.classList.toggle('lit',i===id);g.classList.toggle('dim',!rel.has(i));g.classList.remove('near')});
-  svg.querySelectorAll('.ln').forEach(g=>{const l=+g.dataset.l;const any=N.some(o=>o.ln===l&&rel.has(o.id));g.classList.toggle('on',any);g.querySelectorAll('.trunk').forEach(t=>t.classList.toggle('dim',!any))});
-  const TY={k:'直系',i:'影響',c:'再現',p:'設計者'};const chip=(x,t)=>`<button class="rc" data-f="${esc(x)}"><span class="ty ${t}">${TY[t]}</span>${esc(by[x].n)}</button>`;
-  const up=E.filter(e=>e[1]===id),dn=E.filter(e=>e[0]===id);const o=by[id];
-  relBox.innerHTML=`<div class="hd"><b>${esc(o.n)}</b><span class="na">${esc(MKR[o.m].n)}・${esc(o.y)}</span><button class="go" data-open="${esc(id)}">詳細</button></div>
-  <div class="rw"><span>← 元</span>${up.length?up.map(e=>chip(e[0],e[2])).join(''):'<i class="na">出典のある元機種なし</i>'}</div>
-  <div class="rw"><span>ここから →</span>${dn.length?dn.map(e=>chip(e[1],e[2])).join(''):'<i class="na">なし</i>'}</div>`;relBox.hidden=false;
-  res.innerHTML=`関連 ${rel.size-1}機種`}
+const fv=document.getElementById('fv');
+function applyFocus(id){const o=by[id];const TY={k:'直系',i:'影響',c:'再現',p:'設計者'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)'};
+  const up=E.filter(e=>e[1]===id).map(e=>({id:e[0],t:e[2]})),dn=E.filter(e=>e[0]===id).map(e=>({id:e[1],t:e[2]}));
+  relBox.innerHTML=`<div class="hd"><b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}　／　もう一度タップで解除</div>`;relBox.hidden=false;
+  fv.classList.add('on');svg.style.visibility='hidden';
+  const W=fv.clientWidth,H=fv.clientHeight,top=relBox.offsetHeight+14,NH=40,G=6,NX=46,NW=W-NX-10;
+  let y=top+16,h='',pu=[],pd=[];
+  if(up.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↑ 元になった機種</text>`;up.forEach(()=>{pu.push(y);y+=NH+G});y+=14}
+  const yMe=y;y+=NH+26;if(dn.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↓ ここから生まれた機種</text>`;dn.forEach(()=>{pd.push(y);y+=NH+G})}
+  const node=(yy,a,t,cls)=>{const L=LN[a.ln];const pw=t?TY[t].length*11+12:0;return `<g class="nd ${cls}" data-n="${esc(a.id)}"><rect x="${NX}" y="${yy}" width="${NW}" height="${NH}" rx="10" stroke="${L.c}"/>${t?`<g class="pl"><rect x="${NX+8}" y="${yy+11}" width="${pw}" height="18" style="fill:${TC[t]};stroke:none"/><text x="${NX+8+pw/2}" y="${yy+24}" text-anchor="middle">${TY[t]}</text></g>`:''}<text x="${NX+16+pw}" y="${yy+18}">${esc(a.f.length>22?a.f.slice(0,21)+'…':a.f)}</text><text class="s" x="${NX+16+pw}" y="${yy+32}">${esc(MKR[a.m].n)}・${esc(String(a.y))}</text></g>`};
+  const arc=(ya,yb,t,i)=>{const g=NX-10-i*4;return `<path class="ed ${t}" d="M${NX} ${ya}H${g}V${yb}H${NX}"/>`};
+  up.forEach((u,i)=>h+=arc(pu[i]+NH/2,yMe+NH/2-6,u.t,i));dn.forEach((u,i)=>h+=arc(yMe+NH/2+6,pd[i]+NH/2,u.t,i));
+  up.forEach((u,i)=>h+=node(pu[i],by[u.id],u.t,''));dn.forEach((u,i)=>h+=node(pd[i],by[u.id],u.t,''));h+=node(yMe,o,null,'me');
+  if(!up.length&&!dn.length)h+=`<text class="hdr" x="${W/2}" y="${yMe+NH+30}" text-anchor="middle">出典のある系譜のつながりはまだありません</text>`;
+  const pl='';const need=y+10;
+  fv.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,need)}`);fv.setAttribute('preserveAspectRatio','xMidYMin meet');
+  fv.innerHTML=h+pl;res.innerHTML=`関連 ${up.length+dn.length}機種`}
+fv.addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
 function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
   const from=E.filter(e=>e[1]===id).map(e=>e[0]),to=E.filter(e=>e[0]===id).map(e=>e[1]);const sp=o.sp||{};
   cb.innerHTML=`${o.cs?`<span class="case">特定事例：${esc(o.cs)}</span><br>`:''}<span class="lineb"><i></i>${esc(LN[o.ln].n)}線</span><h2>${esc(o.f)}</h2><div class="meta"><button class="mlink" data-mk="${esc(o.m)}">${esc(MKR[o.m].n)}（${esc(MKR[o.m].c)}）›</button>・${esc(o.y)}・${esc(o.c)}</div><p style="margin:0">${esc(o.t)}</p>${o.d?`<p class="deep">${esc(o.d)}</p>`:''}
