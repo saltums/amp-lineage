@@ -12,7 +12,7 @@
    PICTURE: 縦に流れる12本の路線と駅
    COLOUR: ほぼ黒の地、路線は各色を控えめに。選択時だけ彩度を上げる
    LAYOUT: 1画面固定。検索 → 路線図 → 絞り込み */
-:root{color-scheme:dark;--bg:#0f1012;--panel:#17181b;--card:#1d1f23;--ink:#ecebe8;--mute:#8d8c88;--line:#2a2c31;--acc:#f2b134;--tk:#ecebe8;--ti:#6aa8ff;--tc:#8bd17c;--tp:#f2b134}
+:root{color-scheme:dark;--bg:#0f1012;--panel:#17181b;--card:#1d1f23;--ink:#ecebe8;--mute:#8d8c88;--line:#2a2c31;--acc:#f2b134;--tk:#ecebe8;--ti:#6aa8ff;--tc:#8bd17c;--tp:#f2b134;--to:#c58bff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans JP",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
@@ -33,17 +33,17 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 .st text{font-size:9.5px;fill:#c9c7c2;pointer-events:none}
 .st{cursor:pointer}
 .xf{fill:none;stroke:#4a4c52;stroke-width:1.4;opacity:.35;transition:opacity .2s}.xf.hot{opacity:1;stroke:#cfcdc8}.xf.i{stroke-dasharray:4 3}.xf.c{stroke-dasharray:1.5 3}.xf.p{stroke:var(--acc);stroke-width:1.6}
-.xf.hot{opacity:1;stroke-width:2.4}.xf.hot.k{stroke:var(--tk)}.xf.hot.i{stroke:var(--ti)}.xf.hot.c{stroke:var(--tc)}.xf.hot.p{stroke:var(--tp)}
+.xf.hot{opacity:1;stroke-width:2.4}.xf.hot.k{stroke:var(--tk)}.xf.hot.i{stroke:var(--ti)}.xf.hot.c{stroke:var(--tc)}.xf.hot.p{stroke:var(--tp)}.xf.hot.o{stroke:var(--to)}
 #rel{position:absolute;left:6px;right:6px;top:6px;background:rgba(23,24,27,.95);border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12px;max-height:42%;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
 #rel .hd{display:flex;align-items:center;gap:8px;margin-bottom:2px}#rel .hd b{font-size:14px;flex:1}
 #rel .go{border:0;background:var(--acc);color:#1a1406;font-weight:700;border-radius:999px;height:30px;padding:0 12px;cursor:pointer}
 #rel .rw{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}#rel .rw>span{color:var(--mute);font-size:11px;flex:none;margin-right:2px}
 #rel .rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px 2px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;font-size:12px}
-#rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}
+#rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}.ty.o{background:var(--to)}
 #fv{display:none}#fv.on{display:block}#fv.on~.zb{display:none}
 #fv{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;background:var(--bg);touch-action:manipulation}
 #fv .nd rect{fill:var(--panel);stroke-width:1.5}#fv .nd text{fill:var(--ink);font-size:13px;font-weight:600}#fv .nd .s{fill:var(--mute);font-size:10.5px;font-weight:400}
-#fv .nd{cursor:pointer}#fv .me rect{fill:#2a2310;stroke-width:2.5}#fv .ed{fill:none;stroke-width:2.2}#fv .ed.k{stroke:var(--tk)}#fv .ed.i{stroke:var(--ti);stroke-dasharray:6 4}#fv .ed.c{stroke:var(--tc);stroke-dasharray:2 4}#fv .ed.p{stroke:var(--tp)}
+#fv .nd{cursor:pointer}#fv .me rect{fill:#2a2310;stroke-width:2.5}#fv .ed{fill:none;stroke-width:2.2}#fv .ed.k{stroke:var(--tk)}#fv .ed.i{stroke:var(--ti);stroke-dasharray:6 4}#fv .ed.c{stroke:var(--tc);stroke-dasharray:2 4}#fv .ed.p{stroke:var(--tp)}#fv .ed.o{stroke:var(--to);stroke-dasharray:10 3}
 #fv .pl rect{rx:9}#fv .pl text{font-size:10.5px;font-weight:700;fill:#111}#fv .hdr{fill:var(--mute);font-size:11px}
 #fv .me rect{fill:#3a2c08}#fv .me .glow{fill:none;stroke:var(--acc);stroke-width:3;opacity:.55;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.15;stroke-width:2}50%{opacity:.85;stroke-width:6}}
@@ -136,7 +136,7 @@ body.tc .lg{display:none}body.tc:not(.vsc) #ptl{top:8px;bottom:auto}
 </header>
 <main id="stage">
   <svg id="g" role="img" aria-label="ギター・ベースメーカーの系譜図"></svg>
-  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じ系統</span><span><i style="border-color:var(--tk)"></i>独立・後継</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>コピー・復刻</span><span><i style="border-top:2px solid var(--tp)"></i>人の移動</span></div>
+  <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じ系統</span><span><i style="border-color:var(--tk)"></i>独立・後継</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>コピー・復刻</span><span><i style="border-top:2px solid var(--tp)"></i>人の移動</span><span><i style="border-top:2px dashed var(--to)"></i>製造・OEM</span></div>
   <svg id="fv" aria-label="つながりの図"></svg>
   <svg id="sc" aria-label="年代と出力の散布図"></svg>
   <div id="ptl" hidden></div>
@@ -166,7 +166,7 @@ body.tc .lg{display:none}body.tc:not(.vsc) #ptl{top:8px;bottom:auto}
 <p style="margin:0 0 8px;font-size:13.5px">駅はギター・ベースの系統や工房、個人の製作家です。どの値も出典がある項目だけを付け、分からない項目は「—」にしています。</p>
 <table>
 <tr><td>路線</td><td>太い色の線は「系統」（Leo Fender系、Gibson系、国産、ブティック、ベース専門など）のまとまりで、同じ系統の駅を年順に結んでいます。</td></tr>
-<tr><td>つながり</td><td>細い灰色の線が系譜です。独立・後継（創業者や職人が独立した、会社を引き継いだ）、影響（設計の手本にした）、コピー・復刻、人の移動（職人が移った・関わった）の4種類。</td></tr>
+<tr><td>つながり</td><td>細い灰色の線が系譜です。独立・後継（創業者や職人が独立した、会社を引き継いだ）、影響（設計の手本にした）、コピー・復刻、人の移動（職人が移った・関わった）、製造・OEM（他社の楽器や部品を作った・作らせた）の5種類。</td></tr>
 <tr><td>特徴</td><td>代表的な形（ストラト系・テレ系・レスポール系など）や得意分野を、出典の記述からタグにしたものです。</td></tr>
 <tr><td>代表モデル</td><td>各駅の中に、代表モデル・シグネチャー・限定品を出典付きで並べています。</td></tr>
 <tr><td>写真</td><td>Wikimedia Commonsにある自由に使えるライセンスの写真だけを載せ、撮影者とライセンスを表示しています。</td></tr>
@@ -299,7 +299,7 @@ document.getElementById('cmpx').onclick=()=>{CMP=null;cmpb.hidden=true};
 function doCmp(id){const a=by[CMP],b=by[id];CMP=null;cmpb.hidden=true;if(!a||!b||a===b)return;
   const sa=a.sp||{},sb=b.sp||{};const row=(lab,x,y)=>{const df=x!=null&&y!=null&&String(x)!==String(y);return `<tr><th>${lab}</th><td class="${df?'df':''}">${v(x)}</td><td class="${df?'df':''}">${v(y)}</td></tr>`};
   const tags=o=>o.tg.length?o.tg.map(t=>TAG[t]).join('、'):null;
-  const link=E.filter(e=>(e[0]===a.id&&e[1]===b.id)||(e[0]===b.id&&e[1]===a.id));const TY={k:'独立・後継',i:'影響',c:'コピー・復刻',p:'人の移動'};
+  const link=E.filter(e=>(e[0]===a.id&&e[1]===b.id)||(e[0]===b.id&&e[1]===a.id));const TY={k:'独立・後継',i:'影響',c:'コピー・復刻',p:'人の移動',o:'製造・OEM'};
   const anc=o=>{const s=new Set(),q=[o.id];while(q.length){const c=q.pop();E.filter(e=>e[1]===c).forEach(e=>{if(!s.has(e[0])){s.add(e[0]);q.push(e[0])}})}return s};
   const ca=anc(a),cb2=anc(b);const com=[...ca].filter(x=>cb2.has(x)).map(x=>by[x]).filter(Boolean).sort((p,q)=>q.r-p.r);
   document.getElementById('cmpB').innerHTML=`<h2>2メーカーを比べる</h2><table class="ct"><thead><tr><th></th><td style="color:${LN[a.ln].c}">${esc(a.f)}</td><td style="color:${LN[b.ln].c}">${esc(b.f)}</td></tr></thead><tbody>
@@ -367,7 +367,7 @@ function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e
   const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
   k=Math.max(.3,Math.min(W/(x1-x0),ah/(y1-y0),1.3));tx=(W-(x1-x0)*k)/2-x0*k;ty=top+(ah-(y1-y0)*k)/2-y0*k;apply()}
 const fv=document.getElementById('fv');
-function applyFocus(id){const o=by[id];const TY={k:'独立・後継',i:'影響',c:'コピー・復刻',p:'人の移動'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)'};
+function applyFocus(id){const o=by[id];const TY={k:'独立・後継',i:'影響',c:'コピー・復刻',p:'人の移動',o:'製造・OEM'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)',o:'var(--to)'};
   const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
   const up=UP(id),dn=DN(id);
   const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
