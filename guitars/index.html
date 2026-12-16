@@ -40,6 +40,17 @@ h1 span{display:inline-block;width:10px;height:10px;border-radius:50%;background
 #rel .rw{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}#rel .rw>span{color:var(--mute);font-size:11px;flex:none;margin-right:2px}
 #rel .rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px 2px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;font-size:12px}
 #rel .ty{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;color:#111}.ty.k{background:var(--tk)}.ty.i{background:var(--ti)}.ty.c{background:var(--tc)}.ty.p{background:var(--tp)}.ty.o{background:var(--to)}
+#fv.on{overflow-y:auto;padding:10px 14px 80px;box-sizing:border-box}
+#fv .fh{color:var(--ink);font-size:13px;font-weight:700;margin:6px 2px 8px;display:flex;align-items:center;gap:8px}#fv .fh b{color:var(--acc)}
+#fv .fg{margin:0 0 10px}#fv .ft{font-size:11px;font-weight:700;color:#111;background:var(--t);display:inline-block;padding:2px 9px;border-radius:9px;margin:0 0 6px 2px}
+#fv .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+#fv .fc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px 6px 8px;background:var(--panel);border:1px solid #333;border-left:4px solid var(--t);border-radius:10px}
+#fv .fc:hover{border-color:var(--acc)}#fv .fc img{width:34px;height:34px;object-fit:cover;border-radius:6px;flex:none}
+#fv .fc .tx{flex:1;min-width:0}#fv .fc .nm{display:block;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fv .fc .sm{display:block;font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fv .fc .sm i{font-style:normal;color:var(--l)}
+#fv .fc .mo{flex:none;font-size:11px;color:var(--mute);border:1px solid #444;border-radius:8px;padding:1px 6px}
+#fv .fnone{color:var(--mute);text-align:center;margin-top:40px;font-size:13px}
+#fv .fsec+.fsec{border-top:1px solid #2c2c2c;padding-top:6px;margin-top:8px}
 #fv{display:none}#fv.on{display:block}#fv.on~.zb{display:none}
 #fv{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;background:var(--bg);touch-action:manipulation}
 #fv .nd rect{fill:var(--panel);stroke-width:1.5}#fv .nd text{fill:var(--ink);font-size:13px;font-weight:600}#fv .nd .s{fill:var(--mute);font-size:10.5px;font-weight:400}
@@ -137,7 +148,7 @@ body.tc .lg{display:none}body.tc:not(.vsc) #ptl{top:8px;bottom:auto}
 <main id="stage">
   <svg id="g" role="img" aria-label="ギター・ベースメーカーの系譜図"></svg>
   <div class="lg"><span><i style="border-top:4px solid #8d8c88;border-radius:2px"></i>同じ系統</span><span><i style="border-color:var(--tk)"></i>独立・後継</span><span><i style="border-top-style:dashed;border-color:var(--ti)"></i>影響</span><span><i style="border-top-style:dotted;border-width:2px;border-color:var(--tc)"></i>コピー・復刻</span><span><i style="border-top:2px solid var(--tp)"></i>人の移動</span><span><i style="border-top:2px dashed var(--to)"></i>製造・OEM</span></div>
-  <svg id="fv" aria-label="つながりの図"></svg>
+  <div id="fv" aria-label="つながりの図"></div>
   <svg id="sc" aria-label="年代と出力の散布図"></svg>
   <div id="ptl" hidden></div>
   <div id="cmpb" hidden><span>比べる相手の駅をタップ</span><button id="cmpx" aria-label="取り消す">✕</button></div>
@@ -367,34 +378,23 @@ function fitRel(id){const ids=new Set([id]);E.forEach(e=>{if(e[0]===id)ids.add(e
   const W=svg.clientWidth,H=svg.clientHeight,top=relBox.offsetHeight+14,bot=H-64,ah=Math.max(80,bot-top);
   k=Math.max(.3,Math.min(W/(x1-x0),ah/(y1-y0),1.3));tx=(W-(x1-x0)*k)/2-x0*k;ty=top+(ah-(y1-y0)*k)/2-y0*k;apply()}
 const fv=document.getElementById('fv');
-function applyFocus(id){const o=by[id];const TY={k:'独立・後継',i:'影響',c:'コピー・復刻',p:'人の移動',o:'製造・OEM'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)',o:'var(--to)'};
-  const UP=x=>E.filter(e=>e[1]===x).map(e=>({id:e[0],t:e[2]})),DN=x=>E.filter(e=>e[0]===x).map(e=>({id:e[1],t:e[2]}));
-  const up=UP(id),dn=DN(id);
+function applyFocus(id){const o=by[id];const TY={k:'独立・後継',i:'影響',c:'コピー・復刻',p:'人の移動',o:'製造・OEM'},TC={k:'var(--tk)',i:'var(--ti)',c:'var(--tc)',p:'var(--tp)',o:'var(--to)'},ORD=['k','p','o','c','i'];
+  const up=E.filter(e=>e[1]===id).map(e=>({id:e[0],t:e[2]})),dn=E.filter(e=>e[0]===id).map(e=>({id:e[1],t:e[2]}));
   const crumbs=TRAIL.map((t,i)=>i===TRAIL.length-1?`<b class="cur">${esc(by[t].n)}</b>`:`<button class="cr" data-f="${esc(t)}">${esc(by[t].n)}</button>`).join('<span class="sep">›</span>');
-  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}${(o.vr||[]).length?`・<b style="color:var(--acc)">代表モデル${o.vr.length}件</b>`:''}　／　中央をタップで解除</div>`;relBox.hidden=false;
-  fv.classList.add('on');svg.style.visibility='hidden';
-  const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';const W=fv.clientWidth,H=fv.clientHeight,top=0,G=6,NX=46,NW=W-NX-10;
-  const tw=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?11:6.3),0);
-  // その先（2世代目）を小さなチップで並べる。exclude は今の中心メーカー
-  const subs=(x,dir)=>{const L=(dir<0?UP(x):DN(x)).filter(q=>q.id!==id);return L};
-  const subRow=(x0,y0,L,dir)=>{let x=x0+(dir<0?0:0),out=`<text class="sb" x="${x0}" y="${y0+12}">${dir<0?'←':'→'}</text>`;x+=14;let n=0;
-    for(const q of L){const nm=by[q.id].n;const w=tw(nm)+16;if(x+w>NX+NW-8){out+=`<text class="sb" x="${x}" y="${y0+12}">+${L.length-n}</text>`;break}
-      out+=`<g class="sc" data-n="${esc(q.id)}"><rect x="${x}" y="${y0}" width="${w}" height="17" rx="8.5" style="stroke:${TC[q.t]}"/><text x="${x+8}" y="${y0+12.5}">${esc(nm)}</text></g>`;x+=w+4;n++}return out};
-  let y=top+14,h='',rows=[];
-  const node=(yy,a,t,cls,L,dir)=>{const NH=L&&L.length?58:40;const Ln=LN[a.ln];const pw=t?TY[t].length*11+12:0;
-    let g=`<g class="nd ${cls}" data-n="${esc(a.id)}"><rect x="${NX}" y="${yy}" width="${NW}" height="${NH}" rx="10" stroke="${Ln.c}"/>${t?`<g class="pl"><rect x="${NX+8}" y="${yy+11}" width="${pw}" height="18" style="fill:${TC[t]};stroke:none"/><text x="${NX+8+pw/2}" y="${yy+24}" text-anchor="middle">${TY[t]}</text></g>`:''}<text x="${NX+16+pw}" y="${yy+18}">${esc(a.f.length>22?a.f.slice(0,21)+'…':a.f)}</text><text class="s" x="${NX+16+pw}" y="${yy+32}">${esc(MKR[a.m].n)}・${esc(String(a.y))}</text></g>`;
-    if(L&&L.length)g+=subRow(NX+10,yy+38,L,dir);return [g,NH]};
-  const pu=[],pd=[];
-  if(up.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↑ 元になったメーカー（← はさらにその元）</text>`;up.forEach(u=>{const L=subs(u.id,-1);const [g,nh]=node(y,by[u.id],u.t,'',L,-1);rows.push(g);pu.push([y,nh]);y+=nh+G});y+=14}
-  const yMe=y,MH=48;y+=MH+26;
-  if(dn.length){h+=`<text class="hdr" x="${NX}" y="${y-4}">↓ ここから生まれたメーカー（→ はさらにその先）</text>`;dn.forEach(u=>{const L=subs(u.id,1);const [g,nh]=node(y,by[u.id],u.t,'',L,1);rows.push(g);pd.push([y,nh]);y+=nh+G})}
-  const arc=(ya,yb,t,i)=>{const g=NX-10-i*4;return `<path class="ed ${t}" d="M${NX} ${ya}H${g}V${yb}H${NX}"/>`};
-  up.forEach((u,i)=>h+=arc(pu[i][0]+20,yMe+MH/2-6,u.t,i));dn.forEach((u,i)=>h+=arc(yMe+MH/2+6,pd[i][0]+20,u.t,i));
-  h+=rows.join('');
-  const Lm=LN[o.ln];h+=`<g class="nd me" data-n="${esc(id)}"><rect class="glow" x="${NX-3}" y="${yMe-3}" width="${NW+6}" height="${MH+6}" rx="13"/><rect x="${NX}" y="${yMe}" width="${NW}" height="${MH}" rx="11" stroke="var(--acc)"/><text x="${NX+14}" y="${yMe+21}" style="font-size:15px;font-weight:700;fill:#fff">${esc(o.f.length>24?o.f.slice(0,23)+'…':o.f)}</text><text class="s" x="${NX+14}" y="${yMe+38}" style="fill:#e8d9b0">いま見ているメーカー・${esc(MKR[o.m].n)}・${esc(String(o.y))}</text></g>`;
-  if(!up.length&&!dn.length)h+=`<text class="hdr" x="${W/2}" y="${yMe+MH+30}" text-anchor="middle">出典のある系譜のつながりはまだありません</text>`;
-  const need=y+10;fv.setAttribute('viewBox',`0 0 ${W} ${Math.max(H,need)}`);fv.setAttribute('preserveAspectRatio','xMidYMin meet');
-  fv.innerHTML=h;res.innerHTML=`関連 ${up.length+dn.length}メーカー`}
+  relBox.innerHTML=`<div class="trail">${crumbs}</div><div class="hd">${o.img?`<img class="th" src="${esc(o.img.u)}" alt="" onerror="this.remove()">`:''}<b>${esc(o.f)}</b><button class="go" data-open="${esc(id)}">詳細</button></div><div class="na">${esc(MKR[o.m].n)}・${esc(o.y)}${(o.vr||[]).length?`・<b style="color:var(--acc)">代表モデル${o.vr.length}件</b>`:''}　／　カードで移動・余白タップで解除</div>`;relBox.hidden=false;
+  fv.classList.add('on');svg.style.visibility='hidden';const t0=relBox.offsetHeight+12;fv.style.top=t0+'px';fv.style.height=(fv.parentElement.clientHeight-t0)+'px';
+  // 同じメーカーが「元」と「先」の両方にいるときは1枚にまとめる
+  const upIds=new Set(up.map(u=>u.id));const both=new Set(dn.filter(d=>upIds.has(d.id)).map(d=>d.id));
+  const more=x=>E.filter(e=>(e[0]===x||e[1]===x)&&e[0]!==id&&e[1]!==id).length;
+  const card=(x,t,extra)=>{const a=by[x];const n=more(x);return `<button class="fc" data-n="${esc(x)}" style="--t:${TC[t]};--l:${LN[a.ln].c}">${a.img?`<img src="${esc(a.img.u)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="tx"><span class="nm">${esc(a.f)}</span><span class="sm"><i>●</i> ${esc(MKR[a.m].n)}・${esc(String(a.y))}${extra?'・'+extra:''}</span></span>${n?`<span class="mo" title="この先のつながり">+${n}</span>`:''}</button>`};
+  const sec=(title,L,dir)=>{if(!L.length)return '';let h=`<div class="fsec"><div class="fh">${title} <b>${L.length}</b></div>`;
+    for(const t of ORD){const G=L.filter(u=>u.t===t);if(!G.length)continue;
+      h+=`<div class="fg"><span class="ft" style="--t:${TC[t]}">${TY[t]} ${G.length}</span><div class="fgrid">${G.map(u=>{let ex='';if(both.has(u.id)){const r=dn.find(d=>d.id===u.id);ex='逆向きにも「'+TY[r.t]+'」'}return card(u.id,t,ex)}).join('')}</div></div>`}
+    return h+'</div>'};
+  const dn2=dn.filter(d=>!both.has(d.id));
+  let h=sec('↑ 元になったメーカー',up,-1)+sec('↓ ここから生まれたメーカー',dn2,1);
+  if(!up.length&&!dn.length)h=`<div class="fnone">出典のある系譜のつながりはまだありません</div>`;
+  fv.innerHTML=h;fv.scrollTop=0;res.innerHTML=`関連 ${new Set([...up,...dn].map(u=>u.id)).size}メーカー`}
 // タップで図を開いた直後に、同じ指の「クリック」が図に届いて即閉じるのを防ぐ
 fv.addEventListener('click',e=>{if(performance.now()-OPENED<500)return;const n=e.target.closest('[data-n]');if(n){tapSt(n.dataset.n);return}release()});
 function open(id){const o=by[id];if(!o)return;FOC=id;card.style.setProperty('--c',LN[o.ln].c);
